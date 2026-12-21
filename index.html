@@ -330,8 +330,6 @@
   .column-guides {
     position: absolute;
     inset: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     pointer-events: none;
     z-index: 1;
   }
@@ -410,24 +408,41 @@
     touch-action: none;
     will-change: transform;
     transition: filter 0.12s ease;
-    padding: 3px;
-    border-radius: 8px;
+    padding: 0;
+    border-radius: 4px;
+  }
+
+  /* Küçük birlik bloğu için görünmez geniş dokunma alanı (görsel oranı bozmaz) */
+  .block-item.type-unit::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
   }
 
   .block-item:hover {
-    filter: drop-shadow(0 5px 10px rgba(16, 49, 66, 0.2));
+    filter: drop-shadow(0 4px 8px rgba(16, 49, 66, 0.22));
   }
 
   .block-item.dragging {
     cursor: grabbing;
     z-index: 500 !important;
-    filter: drop-shadow(0 12px 20px rgba(16, 49, 66, 0.28));
+    filter: drop-shadow(0 10px 18px rgba(16, 49, 66, 0.3));
   }
 
   .block-item.selected {
     outline: 2.5px solid var(--red);
-    outline-offset: 2px;
-    background: rgba(190, 23, 34, 0.06);
+    outline-offset: 1px;
+    background: rgba(190, 23, 34, 0.08);
+  }
+
+  /* 3B modunda seçim vurgusu dış kontur olarak doğrudan blok şeklini sarar */
+  .stage-wrap.mode-3d .block-item.selected {
+    outline: none;
+    background: none;
+    filter: drop-shadow(0 0 2px #be1722) drop-shadow(0 0 2.5px #be1722);
+  }
+  .stage-wrap.mode-3d .block-item.selected.dragging {
+    filter: drop-shadow(0 0 2.5px #be1722) drop-shadow(0 10px 16px rgba(16, 49, 66, 0.28));
   }
 
   .block-item.pop-in {
@@ -595,8 +610,8 @@
   .palette-thumb {
     display: grid;
     place-items: center;
-    min-width: 40px;
-    height: 44px;
+    min-width: 42px;
+    height: 48px;
     pointer-events: none;
   }
 
@@ -1575,6 +1590,153 @@
       margin: 0 !important;
     }
   }
+
+  /* ==================== 3B / 2B GÖRÜNÜM ANAHTARI ==================== */
+  .view-seg {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .view-seg button {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+  .view-seg button:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+  .view-seg button.active {
+    background: var(--white);
+    color: var(--navy);
+  }
+
+  /* ==================== KAMERA / ZOOM / DÜNYA KATMANI ==================== */
+  .world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+  .world .block-item {
+    pointer-events: auto;
+  }
+  .anim-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    will-change: transform;
+    pointer-events: none;
+    z-index: 550;
+  }
+  .cam-anim {
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stage-wrap.pan-ready { cursor: grab; }
+  .stage-wrap.panning { cursor: grabbing; }
+  .stage-wrap.panning .block-item { pointer-events: none; }
+
+  .column-guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-right: 1.5px dashed var(--col-line);
+    pointer-events: none;
+  }
+  .column-guides {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .ghost-block {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .ghost-block svg { display: block; }
+
+  .block-item.anim-hide {
+    visibility: hidden;
+  }
+
+  .zoom-hud {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    z-index: 34;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 3px 4px;
+    box-shadow: 0 6px 18px rgba(16, 49, 66, 0.14);
+    backdrop-filter: blur(4px);
+  }
+  .zoom-btn {
+    border: none;
+    background: transparent;
+    color: var(--navy);
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 15px;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s ease;
+    padding: 0 5px;
+  }
+  .zoom-btn:hover { background: var(--navy-soft); }
+  .zoom-btn.pct {
+    font-size: 11px;
+    min-width: 44px;
+    font-variant-numeric: tabular-nums;
+  }
+  .zoom-btn.fit {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 7px;
+    border-left: 1px solid var(--border);
+    margin-left: 2px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  @media (max-width: 560px) {
+    .zoom-hud { bottom: 10px; left: 8px; }
+    .zoom-btn.fit { display: none; }
+  }
+
+  .view-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
 </style>
 </head>
 <body>
@@ -1635,6 +1797,10 @@
       <button class="tbtn" id="fullscreenBtn" title="Tam ekran">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
       </button>
+      <div class="view-seg" id="viewModeSeg" role="group" aria-label="Görünüm modu" title="3 Boyutlu veya 2 Boyutlu görünüm">
+        <button type="button" data-view-mode="3d" class="active">3B</button>
+        <button type="button" data-view-mode="2d">2B</button>
+      </div>
       <button class="tbtn" id="settingsBtn" title="Ayarlar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         Ayarlar
@@ -1700,7 +1866,7 @@
   </div>
 
   <!-- ETKİLEŞİMLİ ÇALIŞMA ALANI -->
-  <div class="stage-wrap" id="stageWrap">
+  <div class="stage-wrap mode-3d" id="stageWrap">
     <div class="column-guides" id="columnGuides">
       <div class="column-guide" id="guideCube" data-bg="Binlik"></div>
       <div class="column-guide" id="guideFlat" data-bg="Yüzlük"></div>
@@ -1718,7 +1884,10 @@
     <div class="mat-divider" id="matDivider"></div>
     <button type="button" class="mat-row-tag row-a target" id="matTagA" title="Tıklayarak 1. Sayı alanını seçin">1. Sayı <span class="mat-row-val" id="matValA">0</span></button>
     <button type="button" class="mat-row-tag row-b" id="matTagB" title="Tıklayarak 2. Sayı alanını seçin">2. Sayı <span class="mat-row-val" id="matValB">0</span></button>
-    <div class="workspace" id="workspace"></div>
+    <div class="workspace" id="workspace">
+      <div class="world" id="world"></div>
+      <div class="anim-layer" id="animLayer"></div>
+    </div>
     <div class="selection-marquee" id="marquee"></div>
     <canvas class="draw-canvas" id="drawCanvas"></canvas>
 
@@ -1734,11 +1903,19 @@
     <!-- Seçim araç çubuğu -->
     <div class="sel-toolbar" id="selToolbar">
       <span class="sel-info" id="selInfo">1 blok seçili</span>
-      <button class="sel-btn primary" id="breakBtn" title="Seçili bloğu 10 küçük parçaya ayır">Boz (1→10)</button>
-      <button class="sel-btn primary" id="combineBtn" title="10 bloğu 1 büyük bloğa birleştir">Birleştir (10→1)</button>
+      <button class="sel-btn primary" id="breakBtn" title="Seçili bloğu 10 küçük parçaya ayır">Boz</button>
+      <button class="sel-btn primary" id="combineBtn" title="10 bloğu 1 büyük bloğa birleştir">Birleştir</button>
       <button class="sel-btn" id="rotateBtn" title="Onluk çubuğu dikey/yatay çevir">↻ Döndür</button>
       <button class="sel-btn" id="dupBtn" title="Seçili blokları çoğalt">⧉ Çoğalt</button>
       <button class="sel-btn" id="delBtn" title="Seçili blokları sil (Delete)">Sil</button>
+    </div>
+
+    <!-- Zoom / Yakınlaştırma Kontrolü -->
+    <div class="zoom-hud" id="zoomHud" aria-label="Yakınlaştırma">
+      <button type="button" class="zoom-btn" id="zoomOutBtn" title="Uzaklaştır (Fare tekerleği aşağı)">−</button>
+      <button type="button" class="zoom-btn pct" id="zoomResetBtn" title="100% görünümüne sıfırla">100%</button>
+      <button type="button" class="zoom-btn" id="zoomInBtn" title="Yakınlaştır (Fare tekerleği yukarı)">+</button>
+      <button type="button" class="zoom-btn fit" id="zoomFitBtn" title="Tüm blokları ekrana sığdır">Sığdır</button>
     </div>
   </div>
 
@@ -1841,6 +2018,21 @@
         <button type="button" class="whole-opt" data-whole="cube">
           <strong>Binlik Küp = 1</strong>
           <span>Binde birlerden birliklere (0,001)</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3 class="setting-title">Blok Görünümü</h3>
+      <p class="setting-desc">3B görünümde bloklar gerçek 1:10:100:1000 oranıyla yatay düzlemde izometrik durur; 2B görünümde her birim eşit karedir.</p>
+      <div class="view-mode-grid" id="settingsViewGrid">
+        <button type="button" class="whole-opt active" data-view-opt="3d">
+          <strong>3 Boyutlu (3B)</strong>
+          <span>Yatay izometrik küp, plaka, çubuk</span>
+        </button>
+        <button type="button" class="whole-opt" data-view-opt="2d">
+          <strong>2 Boyutlu (2B)</strong>
+          <span>Eşit kare birimli düz görünüm</span>
         </button>
       </div>
     </div>
@@ -2055,6 +2247,19 @@
   let activeMatRow = 0; // 0 = üst (1. Sayı), 1 = alt (2. Sayı)
   let wsProblems = []; // Yazdırılabilir kâğıt için üretilen aktif soru listesi
 
+  // Kamera / Zoom / Dünya koordinat sistemi
+  const MIN_ZOOM = 0.25;
+  const MAX_ZOOM = 2.4;
+  let cam = { x: 0, y: 0, zoom: 1 };
+  let worldW = 960;
+  let worldH = 520;
+  let matDividerY = 260;
+  let camAnimTimer = null;
+  let activeAnimTimers = [];
+  let activeAnimations = [];
+  let spaceDown = false;
+  let panState = null;
+
   let undoStack = [];
   let redoStack = [];
   let audioCtx = null;
@@ -2065,6 +2270,7 @@
   function loadSettings() {
     const base = {
       whole: "unit",
+      viewMode: "3d",
       colors: { ...DEFAULT_COLORS },
       guides: true,
       sound: true,
@@ -2074,6 +2280,7 @@
       if (!raw) return base;
       const p = JSON.parse(raw);
       if (p.whole && WHOLE_MODES[p.whole]) base.whole = p.whole;
+      if (p.viewMode === "2d" || p.viewMode === "3d") base.viewMode = p.viewMode;
       if (p.colors && typeof p.colors === "object") {
         for (const t of TYPES) {
           if (typeof p.colors[t] === "string" && /^#[0-9a-fA-F]{6}$/.test(p.colors[t])) {
@@ -2143,185 +2350,258 @@
     return `rgb(${c(r)}, ${c(g)}, ${c(b)})`;
   }
 
-  function getBlockScale() {
-    if (!matMode) return 1;
-    const h = $("workspace").getBoundingClientRect().height || 600;
-    if (h < 460) return 0.68;
-    if (h < 620) return 0.78;
-    return 0.88;
+  // ==================== 3B İZOMETRİK (ORANLI) & 2B EŞİT KARE GEOMETRİ ====================
+  // 3B izdüşüm vektörleri: küp (10×10×10), plaka (10×10×1), çubuk (1×10×1), birlik (1×1×1)
+  const ISO = { ux: 8.8, uy: 3.0, vx: -4.7, vy: 5.4, hz: 8.0, pad: 2 };
+  // 2B eşit birim kare kenarı: her birlik 13×13 px, onluk 10 adet 13×13 px, yüzlük 10×10 adet 13×13 px
+  const UNIT_2D = 13;
+  const PAD_2D = 2;
+
+  function isoPt(x, y, z) {
+    return [x * ISO.ux + y * ISO.vx, x * ISO.uy + y * ISO.vy + z * ISO.hz];
   }
 
-  function blockSize(type, horiz = false) {
-    const sc = getBlockScale();
-    if (type === "cube") return { w: Math.round(112 * sc), h: Math.round(112 * sc) };
-    if (type === "flat") return { w: Math.round(96 * sc), h: Math.round(96 * sc) };
+  function isoDims3D(sx, sy, sz) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const x of [0, sx]) {
+      for (const y of [0, sy]) {
+        for (const z of [0, sz]) {
+          const [px, py] = isoPt(x, y, z);
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+      }
+    }
+    return {
+      w: Number((maxX - minX + ISO.pad * 2).toFixed(1)),
+      h: Number((maxY - minY + ISO.pad * 2).toFixed(1)),
+      ox: Number((-minX + ISO.pad).toFixed(1)),
+      oy: Number((-minY + ISO.pad).toFixed(1)),
+    };
+  }
+
+  function getBoxGridDims(type, horiz = false) {
+    if (type === "cube") return [10, 10, 10];
+    if (type === "flat") return [10, 10, 1];
+    if (type === "rod") return horiz ? [10, 1, 1] : [1, 10, 1];
+    return [1, 1, 1];
+  }
+
+  const ISO_CACHE = {
+    cube: isoDims3D(10, 10, 10),
+    flat: isoDims3D(10, 10, 1),
+    rod_v: isoDims3D(1, 10, 1),
+    rod_h: isoDims3D(10, 1, 1),
+    unit: isoDims3D(1, 1, 1),
+  };
+
+  function getIsoInfo(type, horiz = false) {
+    if (type === "rod") return horiz ? ISO_CACHE.rod_h : ISO_CACHE.rod_v;
+    return ISO_CACHE[type];
+  }
+
+  function colorLuminance(hex) {
+    const [r, g, b] = hexToRgb(hex).map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  function blockPaletteStyle(color, inkSave) {
+    if (inkSave) {
+      return {
+        top: "#ffffff",
+        left: "#f0f4f7",
+        right: "#dce5ec",
+        fill: "#ffffff",
+        back1: "#edf2f6",
+        back2: "#dbe4ec",
+        grid: "rgba(16, 49, 66, 0.36)",
+        edge: "#103142",
+        badgeBg: "#103142",
+        badgeFg: "#ffffff",
+      };
+    }
+    const lum = colorLuminance(color);
+    const isDark = lum < 0.14;
+    return {
+      top: shadeHex(color, isDark ? 18 : 12),
+      left: color,
+      right: shadeHex(color, isDark ? -14 : -16),
+      fill: color,
+      back1: shadeHex(color, -14),
+      back2: shadeHex(color, -26),
+      grid: isDark ? "rgba(255, 255, 255, 0.24)" : "rgba(14, 31, 43, 0.22)",
+      edge: "#0e1f2b",
+      badgeBg: "#ffffff",
+      badgeFg: "#103142",
+    };
+  }
+
+  function getBlockScale() {
+    return 1;
+  }
+
+  function blockSize(type, horiz = false, modeOverride = null) {
+    const mode = modeOverride || settings.viewMode;
+    if (mode === "3d") {
+      const info = getIsoInfo(type, horiz);
+      return { w: Math.ceil(info.w), h: Math.ceil(info.h) };
+    }
+    // 2B eşit kare birimleri
+    const p2 = PAD_2D * 2;
+    if (type === "cube") return { w: 10 * UNIT_2D + 14, h: 10 * UNIT_2D + 14 };
+    if (type === "flat") return { w: 10 * UNIT_2D + p2, h: 10 * UNIT_2D + p2 };
     if (type === "rod") {
       return horiz
-        ? { w: Math.round(118 * sc), h: Math.round(24 * sc) }
-        : { w: Math.round(24 * sc), h: Math.round(118 * sc) };
+        ? { w: 10 * UNIT_2D + p2, h: UNIT_2D + p2 }
+        : { w: UNIT_2D + p2, h: 10 * UNIT_2D + p2 };
     }
-    return { w: Math.round(26 * sc), h: Math.round(26 * sc) };
+    return { w: UNIT_2D + p2, h: UNIT_2D + p2 };
   }
 
-  function createBlockSVG(type, color, horiz = false, scale = 1) {
-    const topC = shadeHex(color, 26);
-    const rightC = shadeHex(color, -24);
-    const lineC = "rgba(255,255,255,0.42)";
-    const edgeC = "rgba(16,49,66,0.34)";
+  function createIsoBoxSVG(type, color, horiz = false, scale = 1, inkSave = false) {
+    const [sx, sy, sz] = getBoxGridDims(type, horiz);
+    const info = getIsoInfo(type, horiz);
+    const pal = blockPaletteStyle(color, inkSave);
+    const P = (x, y, z) => {
+      const [px, py] = isoPt(x, y, z);
+      return `${(info.ox + px).toFixed(1)},${(info.oy + py).toFixed(1)}`;
+    };
+    const L = (x1, y1, z1, x2, y2, z2) => {
+      const [ax, ay] = isoPt(x1, y1, z1);
+      const [bx, by] = isoPt(x2, y2, z2);
+      return `<line x1="${(info.ox + ax).toFixed(1)}" y1="${(info.oy + ay).toFixed(1)}" x2="${(info.ox + bx).toFixed(1)}" y2="${(info.oy + by).toFixed(1)}"/>`;
+    };
+
+    const topPoly = `${P(0, 0, 0)} ${P(sx, 0, 0)} ${P(sx, sy, 0)} ${P(0, sy, 0)}`;
+    const leftPoly = `${P(0, sy, 0)} ${P(sx, sy, 0)} ${P(sx, sy, sz)} ${P(0, sy, sz)}`;
+    const rightPoly = `${P(sx, 0, 0)} ${P(sx, sy, 0)} ${P(sx, sy, sz)} ${P(sx, 0, sz)}`;
+
+    let gridLines = "";
+    // Üst yüz ızgarası
+    for (let i = 1; i < sx; i++) gridLines += L(i, 0, 0, i, sy, 0);
+    for (let j = 1; j < sy; j++) gridLines += L(0, j, 0, sx, j, 0);
+    // Ön-sol yüz ızgarası (y = sy)
+    for (let i = 1; i < sx; i++) gridLines += L(i, sy, 0, i, sy, sz);
+    for (let k = 1; k < sz; k++) gridLines += L(0, sy, k, sx, sy, k);
+    // Ön-sağ yüz ızgarası (x = sx)
+    for (let j = 1; j < sy; j++) gridLines += L(sx, j, 0, sx, j, sz);
+    for (let k = 1; k < sz; k++) gridLines += L(sx, 0, k, sx, sy, k);
+
+    const wPx = Math.max(8, Number((info.w * scale).toFixed(1)));
+    const hPx = Math.max(8, Number((info.h * scale).toFixed(1)));
+    const edgeSw = type === "unit" ? 1.1 : 1.35;
+    const gridSw = type === "cube" ? 0.55 : 0.65;
+
+    return `<svg width="${wPx}" height="${hPx}" viewBox="0 0 ${info.w} ${info.h}" aria-hidden="true">
+      <polygon points="${topPoly}" fill="${pal.top}"/>
+      <polygon points="${leftPoly}" fill="${pal.left}"/>
+      <polygon points="${rightPoly}" fill="${pal.right}"/>
+      <g stroke="${pal.grid}" stroke-width="${gridSw}" stroke-linecap="butt">${gridLines}</g>
+      <polygon points="${topPoly}" fill="none" stroke="${pal.edge}" stroke-width="${edgeSw}" stroke-linejoin="round"/>
+      <polygon points="${leftPoly}" fill="none" stroke="${pal.edge}" stroke-width="${edgeSw}" stroke-linejoin="round"/>
+      <polygon points="${rightPoly}" fill="none" stroke="${pal.edge}" stroke-width="${edgeSw}" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  function createBlockSVG2D(type, color, horiz = false, scale = 1, inkSave = false) {
+    const u = UNIT_2D;
+    const p = PAD_2D;
+    const pal = blockPaletteStyle(color, inkSave);
+    const szObj = blockSize(type, horiz, "2d");
+    const vbW = szObj.w;
+    const vbH = szObj.h;
+    const wPx = Math.max(5, Number((vbW * scale).toFixed(1)));
+    const hPx = Math.max(5, Number((vbH * scale).toFixed(1)));
 
     if (type === "unit") {
-      const sz = Math.round(24 * scale);
-      return `<svg width="${sz}" height="${sz}" viewBox="0 0 26 26" aria-hidden="true">
-        <polygon points="2,7 7,2 24,2 19,7" fill="${topC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-        <polygon points="19,7 24,2 24,19 19,24" fill="${rightC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-        <rect x="2" y="7" width="17" height="17" rx="0.8" fill="${color}" stroke="${edgeC}" stroke-width="0.9"/>
+      // Tam 1 kare (u × u)
+      return `<svg width="${wPx}" height="${hPx}" viewBox="0 0 ${vbW} ${vbH}" aria-hidden="true">
+        <rect x="${p}" y="${p}" width="${u}" height="${u}" fill="${pal.fill}" stroke="${pal.edge}" stroke-width="1.4" stroke-linejoin="round"/>
       </svg>`;
     }
 
     if (type === "rod") {
       if (horiz) {
-        const w = Math.round(116 * scale);
-        const h = Math.round(22 * scale);
-        let divs = "";
+        // Yatay 10 eşit kare (10u × u)
+        let lines = "";
         for (let i = 1; i < 10; i++) {
-          const x = 2 + i * 11;
-          divs += `<line x1="${x}" y1="7" x2="${x}" y2="21" stroke="${lineC}" stroke-width="0.9"/>`;
-          divs += `<line x1="${x}" y1="7" x2="${x + 4}" y2="2" stroke="rgba(255,255,255,0.3)" stroke-width="0.7"/>`;
+          const x = p + i * u;
+          lines += `<line x1="${x}" y1="${p}" x2="${x}" y2="${p + u}"/>`;
         }
-        return `<svg width="${w}" height="${h}" viewBox="0 0 118 23" aria-hidden="true">
-          <polygon points="2,7 6,2 116,2 112,7" fill="${topC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-          <polygon points="112,7 116,2 116,16 112,21" fill="${rightC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-          <rect x="2" y="7" width="110" height="14" fill="${color}" stroke="${edgeC}" stroke-width="0.9"/>
-          ${divs}
-        </svg>`;
-      } else {
-        const w = Math.round(22 * scale);
-        const h = Math.round(116 * scale);
-        let divs = "";
-        for (let i = 1; i < 10; i++) {
-          const y = 6 + i * 11;
-          divs += `<line x1="2" y1="${y}" x2="16" y2="${y}" stroke="${lineC}" stroke-width="0.9"/>`;
-          divs += `<line x1="16" y1="${y}" x2="21" y2="${y - 4}" stroke="rgba(0,0,0,0.22)" stroke-width="0.7"/>`;
-        }
-        return `<svg width="${w}" height="${h}" viewBox="0 0 23 118" aria-hidden="true">
-          <polygon points="2,6 7,2 21,2 16,6" fill="${topC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-          <polygon points="16,6 21,2 21,112 16,116" fill="${rightC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-          <rect x="2" y="6" width="14" height="110" fill="${color}" stroke="${edgeC}" stroke-width="0.9"/>
-          ${divs}
+        return `<svg width="${wPx}" height="${hPx}" viewBox="0 0 ${vbW} ${vbH}" aria-hidden="true">
+          <rect x="${p}" y="${p}" width="${10 * u}" height="${u}" fill="${pal.fill}"/>
+          <g stroke="${pal.grid}" stroke-width="0.9">${lines}</g>
+          <rect x="${p}" y="${p}" width="${10 * u}" height="${u}" fill="none" stroke="${pal.edge}" stroke-width="1.4" stroke-linejoin="round"/>
         </svg>`;
       }
-    }
-
-    if (type === "flat") {
-      const sz = Math.round(94 * scale);
-      let grid = "";
+      // Dikey 10 eşit kare (u × 10u) — Yüzlük plakayla birebir aynı yükseklik ve aynı kare boyutu!
+      let lines = "";
       for (let i = 1; i < 10; i++) {
-        const p = 2 + i * 8.6;
-        const strong = i === 5 ? "rgba(255,255,255,0.62)" : lineC;
-        const sw = i === 5 ? "1.0" : "0.65";
-        grid += `<line x1="${p.toFixed(1)}" y1="7" x2="${p.toFixed(1)}" y2="93" stroke="${strong}" stroke-width="${sw}"/>`;
-        grid += `<line x1="2" y1="${(7 + i * 8.6).toFixed(1)}" x2="88" y2="${(7 + i * 8.6).toFixed(1)}" stroke="${strong}" stroke-width="${sw}"/>`;
+        const y = p + i * u;
+        lines += `<line x1="${p}" y1="${y}" x2="${p + u}" y2="${y}"/>`;
       }
-      return `<svg width="${sz}" height="${sz}" viewBox="0 0 96 96" aria-hidden="true">
-        <polygon points="2,7 7,2 93,2 88,7" fill="${topC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-        <polygon points="88,7 93,2 93,88 88,93" fill="${rightC}" stroke="${edgeC}" stroke-width="0.9" stroke-linejoin="round"/>
-        <rect x="2" y="7" width="86" height="86" fill="${color}" stroke="${edgeC}" stroke-width="0.9"/>
-        ${grid}
+      return `<svg width="${wPx}" height="${hPx}" viewBox="0 0 ${vbW} ${vbH}" aria-hidden="true">
+        <rect x="${p}" y="${p}" width="${u}" height="${10 * u}" fill="${pal.fill}"/>
+        <g stroke="${pal.grid}" stroke-width="0.9">${lines}</g>
+        <rect x="${p}" y="${p}" width="${u}" height="${10 * u}" fill="none" stroke="${pal.edge}" stroke-width="1.4" stroke-linejoin="round"/>
       </svg>`;
     }
 
-    // Cube (Binlik): ön yüz 10x10 + üst ve sağ 3D perspektif yüzler
-    const sz = Math.round(110 * scale);
-    const fx = 3, fy = 27, fs = 80, dx = 24, dy = -24;
+    if (type === "flat") {
+      // 10×10 eşit kare (10u × 10u)
+      let lines = "";
+      for (let i = 1; i < 10; i++) {
+        const q = p + i * u;
+        lines += `<line x1="${q}" y1="${p}" x2="${q}" y2="${p + 10 * u}"/>`;
+        lines += `<line x1="${p}" y1="${q}" x2="${p + 10 * u}" y2="${q}"/>`;
+      }
+      return `<svg width="${wPx}" height="${hPx}" viewBox="0 0 ${vbW} ${vbH}" aria-hidden="true">
+        <rect x="${p}" y="${p}" width="${10 * u}" height="${10 * u}" fill="${pal.fill}"/>
+        <g stroke="${pal.grid}" stroke-width="0.85">${lines}</g>
+        <rect x="${p}" y="${p}" width="${10 * u}" height="${10 * u}" fill="none" stroke="${pal.edge}" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    // 2B Binlik: Ön yüz 10×10 eşit kare (10u × 10u) + arkada 2 düz katman ve ×10 rozeti
+    const fx = p;
+    const fy = p + 10;
+    const side = 10 * u;
     let lines = "";
     for (let i = 1; i < 10; i++) {
-      const t = i / 10;
-      const gx = fx + fs * t;
-      const gy = fy + fs * t;
-      const strong = i === 5 ? "rgba(255,255,255,0.58)" : "rgba(255,255,255,0.28)";
-      const sw = i === 5 ? "0.95" : "0.55";
-      // Ön yüz
-      lines += `<line x1="${gx.toFixed(1)}" y1="${fy}" x2="${gx.toFixed(1)}" y2="${fy + fs}" stroke="${strong}" stroke-width="${sw}"/>`;
-      lines += `<line x1="${fx}" y1="${gy.toFixed(1)}" x2="${fx + fs}" y2="${gy.toFixed(1)}" stroke="${strong}" stroke-width="${sw}"/>`;
-      // Üst yüz
-      lines += `<line x1="${gx.toFixed(1)}" y1="${fy}" x2="${(gx + dx).toFixed(1)}" y2="${fy + dy}" stroke="rgba(255,255,255,0.34)" stroke-width="0.5"/>`;
-      lines += `<line x1="${(fx + dx * t).toFixed(1)}" y1="${(fy + dy * t).toFixed(1)}" x2="${(fx + fs + dx * t).toFixed(1)}" y2="${(fy + dy * t).toFixed(1)}" stroke="rgba(255,255,255,0.34)" stroke-width="0.5"/>`;
-      // Sağ yüz
-      lines += `<line x1="${fx + fs}" y1="${gy.toFixed(1)}" x2="${fx + fs + dx}" y2="${(gy + dy).toFixed(1)}" stroke="rgba(255,255,255,0.22)" stroke-width="0.5"/>`;
-      lines += `<line x1="${(fx + fs + dx * t).toFixed(1)}" y1="${(fy + dy * t).toFixed(1)}" x2="${(fx + fs + dx * t).toFixed(1)}" y2="${(fy + fs + dy * t).toFixed(1)}" stroke="rgba(255,255,255,0.22)" stroke-width="0.5"/>`;
+      const gx = fx + i * u;
+      const gy = fy + i * u;
+      lines += `<line x1="${gx}" y1="${fy}" x2="${gx}" y2="${fy + side}"/>`;
+      lines += `<line x1="${fx}" y1="${gy}" x2="${fx + side}" y2="${gy}"/>`;
     }
-    return `<svg width="${sz}" height="${sz}" viewBox="0 0 112 112" aria-hidden="true">
-      <polygon points="${fx},${fy} ${fx + dx},${fy + dy} ${fx + fs + dx},${fy + dy} ${fx + fs},${fy}" fill="${topC}" stroke="${edgeC}" stroke-width="1" stroke-linejoin="round"/>
-      <polygon points="${fx + fs},${fy} ${fx + fs + dx},${fy + dy} ${fx + fs + dx},${fy + fs + dy} ${fx + fs},${fy + fs}" fill="${rightC}" stroke="${edgeC}" stroke-width="1" stroke-linejoin="round"/>
-      <rect x="${fx}" y="${fy}" width="${fs}" height="${fs}" fill="${color}" stroke="${edgeC}" stroke-width="1"/>
-      ${lines}
+    return `<svg width="${wPx}" height="${hPx}" viewBox="0 0 ${vbW} ${vbH}" aria-hidden="true">
+      <rect x="${fx + 10}" y="${p}" width="${side}" height="${side}" fill="${pal.back2}" stroke="${pal.edge}" stroke-width="1.15" stroke-linejoin="round"/>
+      <rect x="${fx + 5}" y="${p + 5}" width="${side}" height="${side}" fill="${pal.back1}" stroke="${pal.edge}" stroke-width="1.15" stroke-linejoin="round"/>
+      <rect x="${fx}" y="${fy}" width="${side}" height="${side}" fill="${pal.fill}"/>
+      <g stroke="${pal.grid}" stroke-width="0.8">${lines}</g>
+      <rect x="${fx}" y="${fy}" width="${side}" height="${side}" fill="none" stroke="${pal.edge}" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="${fx + side - 34}" y="${fy + side - 21}" width="30" height="17" rx="4" fill="${pal.badgeBg}" stroke="${pal.edge}" stroke-width="0.9"/>
+      <text x="${fx + side - 19}" y="${fy + side - 8.5}" text-anchor="middle" font-family="Montserrat, Poppins, sans-serif" font-size="10.5" font-weight="800" fill="${pal.badgeFg}">×10</text>
     </svg>`;
   }
 
-  function createPrintBlockSVG(type, color, scale = 0.5, inkSave = false) {
-    const fill = inkSave ? "#ffffff" : color;
-    const topC = inkSave ? "#edf2f6" : shadeHex(color, 26);
-    const rightC = inkSave ? "#d6e0e7" : shadeHex(color, -24);
-    const lineC = inkSave ? "rgba(16,49,66,0.45)" : "rgba(255,255,255,0.42)";
-    const edgeC = inkSave ? "#103142" : "rgba(16,49,66,0.38)";
+  function createBlockSVG(type, color, horiz = false, scale = 1, modeOverride = null) {
+    const mode = modeOverride || settings.viewMode;
+    if (mode === "2d") {
+      return createBlockSVG2D(type, color, horiz, scale, false);
+    }
+    return createIsoBoxSVG(type, color, horiz, scale, false);
+  }
 
-    if (type === "unit") {
-      const sz = Math.max(9, Math.round(24 * scale));
-      return `<svg width="${sz}" height="${sz}" viewBox="0 0 26 26" aria-hidden="true">
-        <polygon points="2,7 7,2 24,2 19,7" fill="${topC}" stroke="${edgeC}" stroke-width="1.1" stroke-linejoin="round"/>
-        <polygon points="19,7 24,2 24,19 19,24" fill="${rightC}" stroke="${edgeC}" stroke-width="1.1" stroke-linejoin="round"/>
-        <rect x="2" y="7" width="17" height="17" rx="0.8" fill="${fill}" stroke="${edgeC}" stroke-width="1.1"/>
-      </svg>`;
+  function createPrintBlockSVG(type, color, scale = 0.5, inkSave = false) {
+    if (settings.viewMode === "2d") {
+      return createBlockSVG2D(type, color, false, scale, inkSave);
     }
-    if (type === "rod") {
-      const w = Math.max(8, Math.round(22 * scale));
-      const h = Math.max(30, Math.round(112 * scale));
-      let divs = "";
-      for (let i = 1; i < 10; i++) {
-        const y = 6 + i * 11;
-        divs += `<line x1="2" y1="${y}" x2="16" y2="${y}" stroke="${lineC}" stroke-width="1"/>`;
-      }
-      return `<svg width="${w}" height="${h}" viewBox="0 0 23 118" aria-hidden="true">
-        <polygon points="2,6 7,2 21,2 16,6" fill="${topC}" stroke="${edgeC}" stroke-width="1" stroke-linejoin="round"/>
-        <polygon points="16,6 21,2 21,112 16,116" fill="${rightC}" stroke="${edgeC}" stroke-width="1" stroke-linejoin="round"/>
-        <rect x="2" y="6" width="14" height="110" fill="${fill}" stroke="${edgeC}" stroke-width="1"/>
-        ${divs}
-      </svg>`;
-    }
-    if (type === "flat") {
-      const sz = Math.max(26, Math.round(92 * scale));
-      let grid = "";
-      for (let i = 1; i < 10; i++) {
-        const p = 2 + i * 8.6;
-        const sw = i === 5 ? "1.1" : "0.7";
-        grid += `<line x1="${p.toFixed(1)}" y1="7" x2="${p.toFixed(1)}" y2="93" stroke="${lineC}" stroke-width="${sw}"/>`;
-        grid += `<line x1="2" y1="${(7 + i * 8.6).toFixed(1)}" x2="88" y2="${(7 + i * 8.6).toFixed(1)}" stroke="${lineC}" stroke-width="${sw}"/>`;
-      }
-      return `<svg width="${sz}" height="${sz}" viewBox="0 0 96 96" aria-hidden="true">
-        <polygon points="2,7 7,2 93,2 88,7" fill="${topC}" stroke="${edgeC}" stroke-width="1" stroke-linejoin="round"/>
-        <polygon points="88,7 93,2 93,88 88,93" fill="${rightC}" stroke="${edgeC}" stroke-width="1" stroke-linejoin="round"/>
-        <rect x="2" y="7" width="86" height="86" fill="${fill}" stroke="${edgeC}" stroke-width="1"/>
-        ${grid}
-      </svg>`;
-    }
-    const sz = Math.max(30, Math.round(108 * scale));
-    const fx = 3, fy = 27, fs = 80, dx = 24, dy = -24;
-    let lines = "";
-    for (let i = 1; i < 10; i++) {
-      const t = i / 10;
-      const gx = fx + fs * t;
-      const gy = fy + fs * t;
-      lines += `<line x1="${gx.toFixed(1)}" y1="${fy}" x2="${gx.toFixed(1)}" y2="${fy + fs}" stroke="${lineC}" stroke-width="0.6"/>`;
-      lines += `<line x1="${fx}" y1="${gy.toFixed(1)}" x2="${fx + fs}" y2="${gy.toFixed(1)}" stroke="${lineC}" stroke-width="0.6"/>`;
-      lines += `<line x1="${gx.toFixed(1)}" y1="${fy}" x2="${(gx + dx).toFixed(1)}" y2="${fy + dy}" stroke="${lineC}" stroke-width="0.5"/>`;
-      lines += `<line x1="${fx + fs}" y1="${gy.toFixed(1)}" x2="${fx + fs + dx}" y2="${(gy + dy).toFixed(1)}" stroke="${lineC}" stroke-width="0.5"/>`;
-    }
-    return `<svg width="${sz}" height="${sz}" viewBox="0 0 112 112" aria-hidden="true">
-      <polygon points="${fx},${fy} ${fx + dx},${fy + dy} ${fx + fs + dx},${fy + dy} ${fx + fs},${fy}" fill="${topC}" stroke="${edgeC}" stroke-width="1.1" stroke-linejoin="round"/>
-      <polygon points="${fx + fs},${fy} ${fx + fs + dx},${fy + dy} ${fx + fs + dx},${fy + fs + dy} ${fx + fs},${fy + fs}" fill="${rightC}" stroke="${edgeC}" stroke-width="1.1" stroke-linejoin="round"/>
-      <rect x="${fx}" y="${fy}" width="${fs}" height="${fs}" fill="${fill}" stroke="${edgeC}" stroke-width="1.1"/>
-      ${lines}
-    </svg>`;
+    return createIsoBoxSVG(type, color, false, scale, inkSave);
   }
 
   // ==================== TÜRKÇE SAYI BİÇİMLENDİRME & OKUNUŞ ====================
@@ -2405,20 +2685,24 @@
 
   function undo() {
     if (!undoStack.length) return;
+    flushAnimations();
     redoStack.push(cloneState());
     blocks = undoStack.pop();
     selected.clear();
     renderWorkspace();
+    fitViewToBlocks(true, 1, false);
     syncHistoryButtons();
     playTone("del");
   }
 
   function redo() {
     if (!redoStack.length) return;
+    flushAnimations();
     undoStack.push(cloneState());
     blocks = redoStack.pop();
     selected.clear();
     renderWorkspace();
+    fitViewToBlocks(true, 1, false);
     syncHistoryButtons();
     playTone("add");
   }
@@ -2428,22 +2712,199 @@
     $("redoBtn").disabled = redoStack.length === 0;
   }
 
-  // ==================== YARDIMCI KONUMLANDIRMA ====================
+  // ==================== KAMERA, DÜNYA & YARDIMCI KONUMLANDIRMA ====================
   function workspaceRect() {
     return $("workspace").getBoundingClientRect();
   }
 
+  function syncWorldBaseSize() {
+    const wr = workspaceRect();
+    if (wr.width < 100 || wr.height < 100) return;
+    // Geniş ekranlarda birebir doldur, dar ekranlarda 4 sütuna rahat sığan temel dünya genişliği kullan
+    worldW = Math.max(680, Math.round(wr.width));
+    worldH = Math.max(460, Math.round(wr.height));
+    matDividerY = Math.round(worldH / 2);
+  }
+
+  function defaultCamera() {
+    const wr = workspaceRect();
+    const w = Math.max(100, wr.width);
+    const h = Math.max(100, wr.height);
+    const z = Math.min(1, w / worldW, h / worldH);
+    return {
+      x: Math.round((w - worldW * z) / 2),
+      y: 0,
+      zoom: Number(z.toFixed(4)),
+    };
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const wr = workspaceRect();
+    return {
+      x: (clientX - wr.left - cam.x) / cam.zoom,
+      y: (clientY - wr.top - cam.y) / cam.zoom,
+    };
+  }
+
+  function applyCamera(animate = false) {
+    const world = $("world");
+    const anim = $("animLayer");
+    const tf = `translate3d(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px, 0) scale(${cam.zoom.toFixed(4)})`;
+
+    clearTimeout(camAnimTimer);
+    if (animate) {
+      if (!world.classList.contains("cam-anim")) {
+        void world.offsetWidth;
+        world.classList.add("cam-anim");
+        anim.classList.add("cam-anim");
+      }
+      camAnimTimer = setTimeout(() => {
+        world.classList.remove("cam-anim");
+        anim.classList.remove("cam-anim");
+      }, 390);
+    } else {
+      world.classList.remove("cam-anim");
+      anim.classList.remove("cam-anim");
+    }
+
+    world.style.transform = tf;
+    anim.style.transform = tf;
+
+    // Arka plan nokta ızgarasını kamera ile senkronize et
+    const stage = $("stageWrap");
+    const gridPx = Math.max(8, 24 * cam.zoom);
+    stage.style.backgroundSize = `${gridPx.toFixed(2)}px ${gridPx.toFixed(2)}px`;
+    stage.style.backgroundPosition = `${cam.x.toFixed(1)}px ${cam.y.toFixed(1)}px`;
+
+    // 4 sütun kılavuz çizgilerini dünya sütunlarına kilitle
+    const colW = worldW / 4;
+    ["guideCube", "guideFlat", "guideRod", "guideUnit"].forEach((gid, i) => {
+      const g = $(gid);
+      g.style.left = `${(cam.x + i * colW * cam.zoom).toFixed(1)}px`;
+      g.style.width = `${(colW * cam.zoom).toFixed(1)}px`;
+    });
+
+    // Mat ayırıcı çizgisi ve etiketleri kamera ile hizala
+    if (matMode) {
+      const wr = workspaceRect();
+      const divScreenY = cam.y + matDividerY * cam.zoom;
+      const clampedDivY = Math.max(44, Math.min(wr.height - 46, divScreenY));
+      $("matDivider").style.top = `${clampedDivY.toFixed(1)}px`;
+      $("matTagA").style.top = "8px";
+      $("matTagB").style.top = `${(clampedDivY + 8).toFixed(1)}px`;
+    }
+
+    $("zoomResetBtn").textContent = `${Math.round(cam.zoom * 100)}%`;
+  }
+
+  function zoomAtScreenPoint(targetZoom, sx, sy, animate = false) {
+    const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, targetZoom));
+    const wx = (sx - cam.x) / cam.zoom;
+    const wy = (sy - cam.y) / cam.zoom;
+    cam.zoom = newZoom;
+    cam.x = sx - wx * newZoom;
+    cam.y = sy - wy * newZoom;
+    applyCamera(animate);
+  }
+
+  function computeBlocksBounds() {
+    if (!blocks.length) return null;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const b of blocks) {
+      const sz = blockSize(b.type, b.horiz);
+      if (b.x < minX) minX = b.x;
+      if (b.y < minY) minY = b.y;
+      if (b.x + sz.w > maxX) maxX = b.x + sz.w;
+      if (b.y + sz.h > maxY) maxY = b.y + sz.h;
+    }
+    return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
+  }
+
+  function fitViewToBlocks(animate = true, maxAutoZoom = 1, onlyZoomOut = false) {
+    const wr = workspaceRect();
+    if (wr.width < 100 || wr.height < 100) return;
+    const def = defaultCamera();
+    if (!blocks.length) {
+      cam = { ...def };
+      applyCamera(animate);
+      return;
+    }
+
+    const bb = computeBlocksBounds();
+    const padX = 28;
+    const padTop = matMode ? 44 : 22;
+    const padBottom = selected.size ? 74 : 28;
+
+    // Tüm bloklar varsayılan 1:1 görünüm çerçevesi içine sığıyorsa sabit ve ferah dur
+    const defVisMinX = -def.x / def.zoom;
+    const defVisMaxX = (wr.width - def.x) / def.zoom;
+    const defVisMinY = -def.y / def.zoom;
+    const defVisMaxY = (wr.height - def.y) / def.zoom;
+    const fitsDefault =
+      bb.minX >= defVisMinX + 8 &&
+      bb.maxX <= defVisMaxX - 8 &&
+      bb.minY >= defVisMinY + 8 &&
+      bb.maxY <= defVisMaxY - padBottom / def.zoom;
+
+    if (fitsDefault && !onlyZoomOut) {
+      cam = { ...def };
+      applyCamera(animate);
+      return;
+    }
+
+    if (fitsDefault && onlyZoomOut && cam.zoom >= def.zoom - 0.01) {
+      return;
+    }
+
+    const availW = Math.max(120, wr.width - padX * 2);
+    const availH = Math.max(120, wr.height - padTop - padBottom);
+    const fitW = availW / Math.max(1, bb.w);
+    const fitH = availH / Math.max(1, bb.h);
+    let targetZoom = Math.min(maxAutoZoom, Math.max(MIN_ZOOM, Math.min(fitW, fitH)));
+    if (onlyZoomOut && targetZoom > cam.zoom) targetZoom = cam.zoom;
+
+    // Yatayda dünyayı ve blokları dengeli ortala
+    const cxWorld = (bb.minX + bb.maxX) / 2;
+    const cyWorld = (bb.minY + bb.maxY) / 2;
+    const visCenterY = padTop + availH / 2;
+
+    cam.zoom = targetZoom;
+    cam.x = wr.width / 2 - cxWorld * targetZoom;
+    cam.y = visCenterY - cyWorld * targetZoom;
+    applyCamera(animate);
+  }
+
+  function ensureMatDividerSafe() {
+    if (!matMode) {
+      matDividerY = Math.round(worldH / 2);
+      return;
+    }
+    let row0Bottom = 0;
+    for (const b of blocks) {
+      if ((b.row || 0) === 0) {
+        const sz = blockSize(b.type, b.horiz);
+        row0Bottom = Math.max(row0Bottom, b.y + sz.h);
+      }
+    }
+    const desired = Math.max(Math.round(worldH / 2), Math.round(row0Bottom + 24));
+    if (desired > matDividerY) {
+      const shift = desired - matDividerY;
+      matDividerY = desired;
+      for (const b of blocks) {
+        if ((b.row || 0) === 1) b.y += shift;
+      }
+    }
+  }
+
   function splitYCoord() {
-    return Math.round(workspaceRect().height / 2);
+    return matDividerY;
   }
 
   function rowBounds(row) {
-    const wr = workspaceRect();
-    if (!matMode) return { y0: 8, y1: Math.max(120, wr.height - 8) };
-    const mid = Math.round(wr.height / 2);
+    if (!matMode) return { y0: 14, y1: Math.max(460, worldH - 14) };
     return row === 1
-      ? { y0: mid + 34, y1: Math.max(mid + 56, wr.height - 8) }
-      : { y0: 34, y1: Math.max(64, mid - 8) };
+      ? { y0: matDividerY + 38, y1: Math.max(matDividerY + 260, worldH) }
+      : { y0: 38, y1: Math.max(220, matDividerY - 12) };
   }
 
   function blockRowFromY(type, y, horiz = false) {
@@ -2453,28 +2914,103 @@
   }
 
   function clampBlock(type, x, y, horiz = false, row = null) {
-    const wr = workspaceRect();
-    const sz = blockSize(type, horiz);
-    const pad = 8;
-    const maxX = Math.max(pad, wr.width - sz.w - pad);
+    // Sonsuz tuvalde blokları üstten ve sol/sağ sütunlardan güvenli şekilde tut; aşağı ve sağa büyümeye izin ver!
+    const pad = 10;
     let minY = pad;
-    let maxY = Math.max(pad, wr.height - sz.h - pad);
-    if (matMode && (row === 0 || row === 1)) {
-      const rb = rowBounds(row);
-      minY = rb.y0;
-      maxY = Math.max(minY, rb.y1 - sz.h);
-    }
+    if (matMode && row === 0) minY = 38;
+    else if (matMode && row === 1) minY = matDividerY + 38;
     return {
-      x: Math.round(Math.min(maxX, Math.max(pad, x))),
-      y: Math.round(Math.min(maxY, Math.max(minY, y))),
+      x: Math.round(Math.max(pad, x)),
+      y: Math.round(Math.max(minY, y)),
     };
   }
 
   function columnBounds(type) {
-    const wr = workspaceRect();
     const idx = TYPES.indexOf(type);
-    const colW = wr.width / 4;
-    return { x0: idx * colW, x1: (idx + 1) * colW, colW, w: wr.width, h: wr.height };
+    const colW = worldW / 4;
+    return { x0: idx * colW, x1: (idx + 1) * colW, colW, w: worldW, h: worldH };
+  }
+
+  // ==================== ÇAKIŞMASIZ AKILLI YERLEŞTİRME ====================
+  function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh, pad = 6) {
+    return !(ax + aw + pad <= bx || ax >= bx + bw + pad || ay + ah + pad <= by || ay >= by + bh + pad);
+  }
+
+  function isAreaFree(x, y, w, h, rowFilter = null, excludeIds = null) {
+    for (const b of blocks) {
+      if (excludeIds && excludeIds.has(b.id)) continue;
+      if (rowFilter !== null && (b.row || 0) !== rowFilter) continue;
+      const sz = blockSize(b.type, b.horiz);
+      if (rectsOverlap(x, y, w, h, b.x, b.y, sz.w, sz.h, 5)) return false;
+    }
+    return true;
+  }
+
+  function gridConfigForColumn(type, colW) {
+    const sz = blockSize(type, false);
+    const usableW = Math.max(sz.w + 6, colW - 20);
+    if (type === "cube") {
+      const gapX = 10, gapY = 12;
+      const perRow = Math.max(1, Math.floor((usableW + gapX) / (sz.w + gapX)));
+      return { perRow, stepX: sz.w + gapX, stepY: sz.h + gapY, groupEvery: 0, groupGap: 0 };
+    }
+    if (type === "flat") {
+      const gapX = 10, gapY = 12;
+      const perRow = Math.max(1, Math.floor((usableW + gapX) / (sz.w + gapX)));
+      return { perRow, stepX: sz.w + gapX, stepY: sz.h + gapY, groupEvery: 0, groupGap: 0 };
+    }
+    if (type === "rod") {
+      const gapX = settings.viewMode === "2d" ? 8 : 10;
+      const gapY = 12;
+      const maxCols = Math.max(1, Math.floor((usableW + gapX) / (sz.w + gapX)));
+      const perRow = Math.min(settings.viewMode === "2d" ? 5 : 4, maxCols);
+      return { perRow, stepX: sz.w + gapX, stepY: sz.h + gapY, groupEvery: 0, groupGap: 0 };
+    }
+    // Unit: 5'li sıralar, her 2 sırada (10 birlik = 1 onluk çerçeve) ekstra boşluk
+    const gapX = 8, gapY = 8;
+    const maxCols = Math.max(2, Math.floor((usableW + gapX) / (sz.w + gapX)));
+    const perRow = Math.min(5, maxCols);
+    return { perRow, stepX: sz.w + gapX, stepY: sz.h + gapY, groupEvery: 2, groupGap: 12 };
+  }
+
+  function slotCoords(type, slotIdx, rowIdx) {
+    const cb = columnBounds(type);
+    const sz = blockSize(type, false);
+    const gc = gridConfigForColumn(type, cb.colW);
+    const r = Math.floor(slotIdx / gc.perRow);
+    const c = slotIdx % gc.perRow;
+    const totalRowW = (gc.perRow - 1) * gc.stepX + sz.w;
+    const xStart = cb.x0 + Math.max(10, (cb.colW - totalRowW) / 2);
+    const yStart = !matMode ? 22 : (rowIdx === 1 ? matDividerY + 42 : 42);
+    const extra = gc.groupEvery > 0 ? Math.floor(r / gc.groupEvery) * gc.groupGap : 0;
+    return {
+      x: Math.round(xStart + c * gc.stepX),
+      y: Math.round(yStart + r * gc.stepY + extra),
+    };
+  }
+
+  function findOpenSlot(type, targetRow) {
+    const sz = blockSize(type, false);
+    const rf = matMode ? targetRow : null;
+    for (let i = 0; i < 400; i++) {
+      const p = slotCoords(type, i, targetRow);
+      if (isAreaFree(p.x, p.y, sz.w, sz.h, rf)) {
+        return p;
+      }
+    }
+    return slotCoords(type, blocks.length, targetRow);
+  }
+
+  function flushAnimations() {
+    for (const t of activeAnimTimers) clearTimeout(t);
+    activeAnimTimers = [];
+    for (const a of activeAnimations) {
+      try { a.cancel(); } catch { /* noop */ }
+    }
+    activeAnimations = [];
+    const layer = $("animLayer");
+    if (layer) layer.innerHTML = "";
+    $("world").querySelectorAll(".block-item.anim-hide").forEach((el) => el.classList.remove("anim-hide"));
   }
 
   function getCounts(rowFilter = null) {
@@ -2506,15 +3042,26 @@
       $("colDesc" + cap).textContent = `${m.labels[t]} · ${m.vals[t]}`;
       $("guide" + cap).setAttribute("data-bg", m.labels[t]);
       $("dot" + cap).style.background = settings.colors[t];
-      $("thumb" + cap).innerHTML = createBlockSVG(t, settings.colors[t], false, t === "cube" ? 0.36 : t === "flat" ? 0.42 : t === "rod" ? 0.36 : 1.0);
+      const thScale = settings.viewMode === "2d"
+        ? (t === "cube" ? 0.30 : t === "flat" ? 0.31 : t === "rod" ? 0.31 : 1.25)
+        : (t === "cube" ? 0.27 : t === "flat" ? 0.28 : t === "rod" ? 0.56 : 1.15);
+      $("thumb" + cap).innerHTML = createBlockSVG(t, settings.colors[t], false, thScale);
       $("color" + cap).value = settings.colors[t];
     }
     $("columnGuides").classList.toggle("hidden", !settings.guides);
+    $("stageWrap").classList.toggle("mode-3d", settings.viewMode === "3d");
+    $("stageWrap").classList.toggle("mode-2d", settings.viewMode === "2d");
     $("optGuides").checked = settings.guides;
     $("optSound").checked = settings.sound;
 
     document.querySelectorAll("[data-whole]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.whole === settings.whole);
+    });
+    document.querySelectorAll("[data-view-mode]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.viewMode === settings.viewMode);
+    });
+    document.querySelectorAll("[data-view-opt]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.viewOpt === settings.viewMode);
     });
   }
 
@@ -2693,33 +3240,33 @@
     $("emptyHint").classList.toggle("hidden", blocks.length > 0 || matMode);
   }
 
-  function renderWorkspace(popIds = null) {
-    const ws = $("workspace");
+  function renderWorkspace(popIds = null, hideIds = null) {
+    const world = $("world");
     const existing = new Map();
-    ws.querySelectorAll(".block-item").forEach((el) => existing.set(Number(el.dataset.id), el));
+    world.querySelectorAll(".block-item").forEach((el) => existing.set(Number(el.dataset.id), el));
 
     const keep = new Set();
-    const sc = getBlockScale();
     for (const b of blocks) {
       keep.add(b.id);
       let el = existing.get(b.id);
       const color = settings.colors[b.type];
-      const svgKey = `${b.type}_${color}_${b.horiz ? 1 : 0}_${sc}`;
+      const svgKey = `${b.type}_${color}_${b.horiz ? 1 : 0}_${settings.viewMode}`;
       if (!el) {
         el = document.createElement("div");
-        el.className = "block-item";
+        el.className = "block-item" + (b.type === "unit" ? " type-unit" : "");
         el.dataset.id = String(b.id);
         el.style.zIndex = String(++zTop);
         el.dataset.svgKey = svgKey;
-        el.innerHTML = createBlockSVG(b.type, color, b.horiz, sc);
+        el.innerHTML = createBlockSVG(b.type, color, b.horiz, 1);
         bindBlockEvents(el);
-        ws.appendChild(el);
+        world.appendChild(el);
       } else if (el.dataset.svgKey !== svgKey) {
         el.dataset.svgKey = svgKey;
-        el.innerHTML = createBlockSVG(b.type, color, b.horiz, sc);
+        el.innerHTML = createBlockSVG(b.type, color, b.horiz, 1);
       }
       el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
       el.classList.toggle("selected", selected.has(b.id));
+      el.classList.toggle("anim-hide", Boolean(hideIds && hideIds.has(b.id)));
       if (popIds && popIds.has(b.id)) {
         el.classList.remove("pop-in");
         void el.offsetWidth;
@@ -2733,6 +3280,7 @@
 
     updateCountersAndValue();
     updateSelectionToolbar();
+    applyCamera(false);
   }
 
   function updateSelectionToolbar() {
@@ -2764,39 +3312,171 @@
     $("rotateBtn").style.display = hasRod ? "inline-flex" : "none";
   }
 
-  // ==================== BLOK İŞLEMLERİ ====================
-  function addBlock(type, customX = null, customY = null, recordUndo = true, forcedRow = null) {
+  // ==================== BLOK İŞLEMLERİ & ANİMASYONLAR ====================
+  function makeGhost(type, x, y, horiz = false) {
+    const g = document.createElement("div");
+    g.className = "ghost-block";
+    g.innerHTML = createBlockSVG(type, settings.colors[type], horiz, 1);
+    g.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    $("animLayer").appendChild(g);
+    return g;
+  }
+
+  function addBlock(type, customWorldX = null, customWorldY = null, recordUndo = true, forcedRow = null) {
     if (blocks.length >= MAX_BLOCKS) {
       toast(`En fazla ${MAX_BLOCKS} blok eklenebilir.`);
       return null;
     }
+    flushAnimations();
     if (recordUndo) pushUndo();
-    const cb = columnBounds(type);
     const sz = blockSize(type, false);
-    const targetRow = !matMode ? 0 : (forcedRow !== null ? forcedRow : (customY !== null ? (customY >= splitYCoord() ? 1 : 0) : activeMatRow));
-    const rb = rowBounds(targetRow);
-    const sc = getBlockScale();
-    let x, y;
-    if (customX !== null && customY !== null) {
-      x = customX - sz.w / 2;
-      y = customY - sz.h / 2;
+    const targetRow = !matMode ? 0 : (forcedRow !== null ? forcedRow : (customWorldY !== null ? (customWorldY >= splitYCoord() ? 1 : 0) : activeMatRow));
+    let pos;
+    if (customWorldX !== null && customWorldY !== null) {
+      pos = clampBlock(type, customWorldX - sz.w / 2, customWorldY - sz.h / 2, false, matMode ? targetRow : null);
     } else {
-      const sameCount = blocks.filter((b) => b.type === type && (!matMode || (b.row || 0) === targetRow)).length;
-      const offsetCol = sameCount % 3;
-      const offsetRow = Math.floor(sameCount / 3) % 4;
-      const stepX = Math.round((type === "unit" ? 30 : type === "rod" ? 28 : 20) * sc);
-      const stepY = Math.round((type === "unit" ? 30 : 22) * sc);
-      x = cb.x0 + Math.max(8, (cb.colW - sz.w) / 2 - stepX + offsetCol * stepX);
-      y = rb.y0 + 6 + offsetRow * stepY;
+      // Çakışmasız ilk boş ızgara yuvasını bul!
+      pos = findOpenSlot(type, targetRow);
     }
-    const pos = clampBlock(type, x, y, false, matMode ? targetRow : null);
     const block = { id: nextId++, type, x: pos.x, y: pos.y, horiz: false, row: targetRow };
     blocks.push(block);
+    if (matMode && targetRow === 0) ensureMatDividerSafe();
     selected.clear();
     selected.add(block.id);
     renderWorkspace(new Set([block.id]));
+    fitViewToBlocks(true, Math.min(1, cam.zoom), true);
     playTone("add");
     return block;
+  }
+
+  function breakChildLayout(parent, childType, index) {
+    const pSz = blockSize(parent.type, parent.horiz);
+    const cSz = blockSize(childType, false);
+    const pRow = matMode ? (parent.row || 0) : 0;
+    const minY = matMode ? (pRow === 1 ? matDividerY + 38 : 38) : 14;
+
+    if (settings.viewMode === "3d") {
+      if (childType === "flat") {
+        // 3B Küp -> 10 yatay Plaka (kendi z katmanlarından 5×2 düzenli ızgaraya açılır)
+        const cols = 5, gapX = 12, gapY = 14;
+        const col = index % cols, r = Math.floor(index / cols);
+        const totalW = cols * cSz.w + (cols - 1) * gapX;
+        const totalH = 2 * cSz.h + gapY;
+        const startX = Math.max(12, parent.x + pSz.w / 2 - totalW / 2);
+        const startY = Math.max(minY, parent.y + pSz.h / 2 - totalH / 2);
+        return {
+          from: { x: parent.x, y: parent.y + index * ISO.hz, s: 1 },
+          to: { x: Math.round(startX + col * (cSz.w + gapX)), y: Math.round(startY + r * (cSz.h + gapY)) },
+        };
+      }
+
+      if (childType === "rod") {
+        // 3B Plaka -> 10 paralel Çubuk (plakanın dilimleri gibi +U ekseni boyunca aralanır!)
+        const stepX = 2.0 * ISO.ux;
+        const stepY = 2.0 * ISO.uy;
+        const totalW = 9 * stepX + cSz.w;
+        const totalH = 9 * stepY + cSz.h;
+        const startX = Math.max(12, parent.x + pSz.w / 2 - totalW / 2);
+        const startY = Math.max(minY, parent.y + pSz.h / 2 - totalH / 2);
+        return {
+          from: { x: parent.x + index * ISO.ux, y: parent.y + index * ISO.uy, s: 1 },
+          to: { x: Math.round(startX + index * stepX), y: Math.round(startY + index * stepY) },
+        };
+      }
+
+      // 3B Çubuk -> 10 minik Birlik küpü (çubuğun tam içinden 5×2 onluk çerçeveye dağılır)
+      const pInfo = getIsoInfo("rod", parent.horiz);
+      const uInfo = ISO_CACHE.unit;
+      const baseX = parent.x + (pInfo.ox - uInfo.ox);
+      const baseY = parent.y + (pInfo.oy - uInfo.oy);
+      const fx = parent.horiz ? baseX + index * ISO.ux : baseX + index * ISO.vx;
+      const fy = parent.horiz ? baseY + index * ISO.uy : baseY + index * ISO.vy;
+
+      const cols = 5, gapX = 9, gapY = 9;
+      const col = index % cols, r = Math.floor(index / cols);
+      const totalW = cols * cSz.w + (cols - 1) * gapX;
+      const totalH = 2 * cSz.h + gapY;
+      const startX = Math.max(12, parent.x + pSz.w / 2 - totalW / 2);
+      const startY = Math.max(minY, parent.y + pSz.h / 2 - totalH / 2);
+      return {
+        from: { x: fx, y: fy, s: 1 },
+        to: { x: Math.round(startX + col * (cSz.w + gapX)), y: Math.round(startY + r * (cSz.h + gapY)) },
+      };
+    }
+
+    // 2B eşit kare modu
+    if (childType === "flat") {
+      const cols = 5, gapX = 12, gapY = 14;
+      const col = index % cols, r = Math.floor(index / cols);
+      const totalW = cols * cSz.w + (cols - 1) * gapX;
+      const totalH = 2 * cSz.h + gapY;
+      const startX = Math.max(12, parent.x + pSz.w / 2 - totalW / 2);
+      const startY = Math.max(minY, parent.y + pSz.h / 2 - totalH / 2);
+      return {
+        from: { x: parent.x + (10 - index), y: parent.y + index, s: 1 },
+        to: { x: Math.round(startX + col * (cSz.w + gapX)), y: Math.round(startY + r * (cSz.h + gapY)) },
+      };
+    }
+
+    if (childType === "rod") {
+      // 2B 10×10 Yüzlük Plaka -> 10 adet 1×10 Çubuk (birebir aynı yükseklik ve kare boyutu!)
+      const gapX = 8;
+      const totalW = 10 * cSz.w + 9 * gapX;
+      const startX = Math.max(12, parent.x + pSz.w / 2 - totalW / 2);
+      const startY = Math.max(minY, parent.y);
+      return {
+        from: { x: parent.x + index * UNIT_2D, y: parent.y, s: 1 },
+        to: { x: Math.round(startX + index * (cSz.w + gapX)), y: Math.round(startY) },
+      };
+    }
+
+    // 2B Çubuk -> 10 adet eşit kare Birlik (5×2 onluk çerçeve)
+    const cols = 5, gapX = 8, gapY = 8;
+    const col = index % cols, r = Math.floor(index / cols);
+    const totalW = cols * cSz.w + (cols - 1) * gapX;
+    const totalH = 2 * cSz.h + gapY;
+    const startX = Math.max(12, parent.x + pSz.w / 2 - totalW / 2);
+    const startY = Math.max(minY, parent.y + pSz.h / 2 - totalH / 2);
+    const origX = parent.horiz ? parent.x + index * UNIT_2D : parent.x;
+    const origY = parent.horiz ? parent.y : parent.y + index * UNIT_2D;
+    return {
+      from: { x: origX, y: origY, s: 1 },
+      to: { x: Math.round(startX + col * (cSz.w + gapX)), y: Math.round(startY + r * (cSz.h + gapY)) },
+    };
+  }
+
+  function findClearClusterOffset(targetX, targetY, w, h, rowFilter, placedBoxes) {
+    const stepX = 24, stepY = 26;
+    const tryPos = (x, y) => {
+      for (const b of blocks) {
+        if (rowFilter !== null && (b.row || 0) !== rowFilter) continue;
+        const sz = blockSize(b.type, b.horiz);
+        if (rectsOverlap(x, y, w, h, b.x, b.y, sz.w, sz.h, 8)) return false;
+      }
+      for (const pb of placedBoxes) {
+        if (pb.row !== rowFilter) continue;
+        if (rectsOverlap(x, y, w, h, pb.x, pb.y, pb.w, pb.h, 12)) return false;
+      }
+      return true;
+    };
+    if (tryPos(targetX, targetY)) return { x: targetX, y: targetY };
+    const minY = matMode ? (rowFilter === 1 ? matDividerY + 38 : 38) : 14;
+    for (let ring = 1; ring <= 14; ring++) {
+      const candidates = [
+        [targetX, targetY + ring * stepY],
+        [targetX - ring * stepX, targetY],
+        [targetX + ring * stepX, targetY],
+        [targetX, Math.max(minY, targetY - ring * stepY)],
+        [targetX - ring * stepX, targetY + ring * stepY],
+        [targetX + ring * stepX, targetY + ring * stepY],
+      ];
+      for (const [cx, cy] of candidates) {
+        const clampedX = Math.max(12, cx);
+        const clampedY = Math.max(minY, cy);
+        if (tryPos(clampedX, clampedY)) return { x: Math.round(clampedX), y: Math.round(clampedY) };
+      }
+    }
+    return { x: Math.max(12, targetX), y: Math.max(minY, targetY) };
   }
 
   function breakSelected() {
@@ -2807,39 +3487,151 @@
       toast(`Bu bozma işlemi en fazla ${MAX_BLOCKS} blok sınırını aşıyor.`);
       return;
     }
+
+    flushAnimations();
     pushUndo();
+    const targetSnapshots = targets.map((b) => ({ ...b }));
     const targetIds = new Set(targets.map((b) => b.id));
     blocks = blocks.filter((b) => !targetIds.has(b.id));
     selected.clear();
-    const popIds = new Set();
 
-    for (const parent of targets) {
+    const animSpecs = [];
+    const newIds = new Set();
+    const placedClusters = [];
+
+    for (const parent of targetSnapshots) {
       const childType = SMALLER_TYPE[parent.type];
-      const childSz = blockSize(childType, false);
-      const pSz = blockSize(parent.type, parent.horiz);
       const pRow = matMode ? (parent.row || 0) : 0;
-      const sc = getBlockScale();
-      const cols = 5;
-      const gapX = Math.round((childType === "unit" ? 30 : childType === "rod" ? 26 : 32) * sc);
-      const gapY = Math.round((childType === "unit" ? 30 : childType === "rod" ? (matMode ? 60 : 122) : (matMode ? 28 : 44)) * sc);
-      const totalW = (cols - 1) * gapX + childSz.w;
-      const startX = parent.x + pSz.w / 2 - totalW / 2;
-      const startY = parent.y + (childType === "rod" ? -8 : 0);
+      const layouts = Array.from({ length: 10 }, (_, i) => breakChildLayout(parent, childType, i));
+      const cSz = blockSize(childType, false);
+      let cMinX = Infinity, cMinY = Infinity, cMaxX = -Infinity, cMaxY = -Infinity;
+      for (const l of layouts) {
+        cMinX = Math.min(cMinX, l.to.x);
+        cMinY = Math.min(cMinY, l.to.y);
+        cMaxX = Math.max(cMaxX, l.to.x + cSz.w);
+        cMaxY = Math.max(cMaxY, l.to.y + cSz.h);
+      }
+      const cw = cMaxX - cMinX;
+      const ch = cMaxY - cMinY;
+      const clear = findClearClusterOffset(cMinX, cMinY, cw, ch, matMode ? pRow : null, placedClusters);
+      const dx = clear.x - cMinX;
+      const dy = clear.y - cMinY;
+      placedClusters.push({ x: clear.x, y: clear.y, w: cw, h: ch, row: matMode ? pRow : null });
 
+      const childSpecs = [];
       for (let i = 0; i < 10; i++) {
-        const row = Math.floor(i / cols);
-        const col = i % cols;
-        const pos = clampBlock(childType, startX + col * gapX, startY + row * gapY, false, matMode ? pRow : null);
-        const nb = { id: nextId++, type: childType, x: pos.x, y: pos.y, horiz: false, row: pRow };
+        const l = layouts[i];
+        const fx = Math.round(l.to.x + dx);
+        const fy = Math.round(l.to.y + dy);
+        const nb = { id: nextId++, type: childType, x: fx, y: fy, horiz: false, row: pRow };
         blocks.push(nb);
         selected.add(nb.id);
-        popIds.add(nb.id);
+        newIds.add(nb.id);
+        childSpecs.push({ id: nb.id, type: childType, from: l.from, to: { x: fx, y: fy }, idx: i });
       }
+      animSpecs.push({ parent, children: childSpecs });
     }
 
-    renderWorkspace(popIds);
+    if (matMode) ensureMatDividerSafe();
+    // Parçalar arttığında gerçek blokları animasyon süresince gizleyip hayalet parçaları uçuralım
+    renderWorkspace(null, newIds);
+    // Kamera uzaklaşması parça uçuşuyla eşzamanlı akıcı şekilde gerçekleşsin
+    fitViewToBlocks(true, Math.min(1, cam.zoom), true);
     playTone("break");
+
+    const canAnimate = typeof Element.prototype.animate === "function";
+    if (canAnimate) {
+      for (const spec of animSpecs) {
+        const pGhost = makeGhost(spec.parent.type, spec.parent.x, spec.parent.y, spec.parent.horiz);
+        const pAnim = pGhost.animate([
+          { transform: `translate3d(${spec.parent.x}px, ${spec.parent.y}px, 0) scale(1)`, opacity: 1 },
+          { transform: `translate3d(${spec.parent.x}px, ${spec.parent.y}px, 0) scale(1.06)`, opacity: 0.9, offset: 0.25 },
+          { transform: `translate3d(${spec.parent.x}px, ${spec.parent.y}px, 0) scale(0.86)`, opacity: 0 },
+        ], { duration: 240, easing: "ease-out", fill: "forwards" });
+        activeAnimations.push(pAnim);
+
+        for (const ch of spec.children) {
+          const cGhost = makeGhost(ch.type, ch.from.x, ch.from.y, false);
+          const delay = ch.idx * 16;
+          const cAnim = cGhost.animate([
+            { transform: `translate3d(${ch.from.x}px, ${ch.from.y}px, 0) scale(${ch.from.s})`, opacity: 0.25 },
+            { transform: `translate3d(${ch.to.x}px, ${ch.to.y}px, 0) scale(1.04)`, opacity: 1, offset: 0.8 },
+            { transform: `translate3d(${ch.to.x}px, ${ch.to.y}px, 0) scale(1)`, opacity: 1 },
+          ], { duration: 360, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+          activeAnimations.push(cAnim);
+        }
+      }
+
+      const maxDone = 360 + 9 * 16 + 30;
+      const t = setTimeout(() => {
+        flushAnimations();
+        renderWorkspace();
+      }, maxDone);
+      activeAnimTimers.push(t);
+    } else {
+      renderWorkspace(newIds);
+    }
+
     toast(`${targets.length} blok bozuldu → ${targets.length * 10} küçük parça`);
+  }
+
+  function runCombineAnimation(groups) {
+    // groups = [{ sources: [...], target: nb }]
+    const targetIds = new Set(groups.map((g) => g.target.id));
+    renderWorkspace(null, targetIds);
+    playTone("combine");
+
+    const canAnimate = typeof Element.prototype.animate === "function";
+    if (!canAnimate) {
+      renderWorkspace(targetIds);
+      fitViewToBlocks(true, 1, false);
+      return;
+    }
+
+    for (const g of groups) {
+      const tSz = blockSize(g.target.type, false);
+      const tcx = g.target.x + tSz.w / 2;
+      const tcy = g.target.y + tSz.h / 2;
+
+      g.sources.forEach((src, i) => {
+        const sSz = blockSize(src.type, src.horiz);
+        const dstX = tcx - sSz.w / 2;
+        const dstY = tcy - sSz.h / 2;
+        const sGhost = makeGhost(src.type, src.x, src.y, src.horiz);
+        const a = sGhost.animate([
+          { transform: `translate3d(${src.x}px, ${src.y}px, 0) scale(1)`, opacity: 1 },
+          { transform: `translate3d(${dstX}px, ${dstY}px, 0) scale(0.45)`, opacity: 0.2 },
+        ], {
+          duration: 330,
+          delay: i * 12,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          fill: "forwards",
+        });
+        activeAnimations.push(a);
+      });
+
+      const nGhost = makeGhost(g.target.type, g.target.x, g.target.y, false);
+      nGhost.style.opacity = "0";
+      const nAnim = nGhost.animate([
+        { transform: `translate3d(${g.target.x}px, ${g.target.y}px, 0) scale(0.25)`, opacity: 0 },
+        { transform: `translate3d(${g.target.x}px, ${g.target.y}px, 0) scale(1.12)`, opacity: 1, offset: 0.65 },
+        { transform: `translate3d(${g.target.x}px, ${g.target.y}px, 0) scale(1)`, opacity: 1 },
+      ], {
+        duration: 300,
+        delay: 220,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      });
+      activeAnimations.push(nAnim);
+    }
+
+    const t = setTimeout(() => {
+      flushAnimations();
+      renderWorkspace();
+      // Birleştirince bloklar azaldığı için kamera yumuşakça yakınlaşsın!
+      fitViewToBlocks(true, 1, false);
+    }, 540);
+    activeAnimTimers.push(t);
   }
 
   function combineSelected() {
@@ -2853,8 +3645,9 @@
     }
     if (!canAny) return;
 
+    flushAnimations();
     pushUndo();
-    const popIds = new Set();
+    const animGroups = [];
     let made = 0;
 
     for (const r of rowBuckets) {
@@ -2863,24 +3656,25 @@
         const candidates = blocks.filter((b) => selected.has(b.id) && b.type === t && (r === null || (b.row || 0) === r));
         while (candidates.length >= 10) {
           const group = candidates.splice(0, 10);
+          const sourceSnaps = group.map((g) => ({ ...g }));
           const gIds = new Set(group.map((g) => g.id));
           const avgX = group.reduce((s, g) => s + g.x, 0) / 10;
           const avgY = group.reduce((s, g) => s + g.y, 0) / 10;
           const targetRow = r === null ? 0 : r;
           blocks = blocks.filter((b) => !gIds.has(b.id));
           group.forEach((g) => selected.delete(g.id));
-          const pos = clampBlock(targetType, avgX, avgY, false, matMode ? targetRow : null);
+          const tSz = blockSize(targetType, false);
+          const pos = clampBlock(targetType, avgX - tSz.w / 2 + 12, avgY - tSz.h / 2 + 12, false, matMode ? targetRow : null);
           const nb = { id: nextId++, type: targetType, x: pos.x, y: pos.y, horiz: false, row: targetRow };
           blocks.push(nb);
           selected.add(nb.id);
-          popIds.add(nb.id);
+          animGroups.push({ sources: sourceSnaps, target: nb });
           made++;
         }
       }
     }
 
-    renderWorkspace(popIds);
-    playTone("combine");
+    runCombineAnimation(animGroups);
     toast(`${made * 10} blok birleştirildi → ${made} üst basamak`);
   }
 
@@ -2892,24 +3686,21 @@
       .slice(0, 10);
     if (group.length < 10) return;
 
+    flushAnimations();
     pushUndo();
+    const sourceSnaps = group.map((g) => ({ ...g }));
     const gIds = new Set(group.map((g) => g.id));
     blocks = blocks.filter((b) => !gIds.has(b.id));
     selected.clear();
 
     const targetRow = rowFilter === null ? 0 : rowFilter;
-    const cb = columnBounds(targetType);
-    const sz = blockSize(targetType, false);
-    const rb = rowBounds(targetRow);
-    const existingTarget = blocks.filter((b) => b.type === targetType && (rowFilter === null || (b.row || 0) === targetRow)).length;
-    const x = cb.x0 + Math.max(8, (cb.colW - sz.w) / 2);
-    const y = rb.y0 + 8 + (existingTarget % 4) * 20;
-    const pos = clampBlock(targetType, x, y, false, matMode ? targetRow : null);
+    // Hedef sütunda boş ve çakışmasız ilk yuvayı bul
+    const pos = findOpenSlot(targetType, targetRow);
     const nb = { id: nextId++, type: targetType, x: pos.x, y: pos.y, horiz: false, row: targetRow };
     blocks.push(nb);
     selected.add(nb.id);
-    renderWorkspace(new Set([nb.id]));
-    playTone("combine");
+
+    runCombineAnimation([{ sources: sourceSnaps, target: nb }]);
     const m = WHOLE_MODES[settings.whole];
     const prefix = rowFilter === null ? "" : `${rowFilter + 1}. Sayıda `;
     toast(`${prefix}10 ${m.labels[type]} → 1 ${m.labels[targetType]} olarak birleştirildi!`);
@@ -2965,89 +3756,34 @@
   }
 
   function organizeRowGroup(rowIdx, useFilter) {
-    const wr = workspaceRect();
-    const colW = wr.width / 4;
-    const sc = getBlockScale();
-    const rb = rowBounds(rowIdx);
-    const topPad = useFilter ? rb.y0 + 4 : 20;
-    const bottomLimit = useFilter ? rb.y1 : Math.max(180, wr.height - 68);
-    const availH = Math.max(90, bottomLimit - topPad);
-
-    for (let ci = 0; ci < TYPES.length; ci++) {
-      const t = TYPES[ci];
+    for (const t of TYPES) {
       const list = blocks.filter((b) => b.type === t && (!useFilter || (b.row || 0) === rowIdx));
-      if (!list.length) continue;
-      const sz = blockSize(t, false);
-      const xStart = ci * colW + 10;
-      const usableW = Math.max(40, colW - 20);
-
-      if (t === "cube") {
-        const perRow = Math.max(1, Math.floor((usableW + 8) / (sz.w + 6)));
-        list.forEach((b, i) => {
-          b.horiz = false;
-          const r = Math.floor(i / perRow);
-          const c = i % perRow;
-          const rowStep = Math.round((list.length > perRow * 2 ? 24 : 38) * sc);
-          const x = xStart + c * (usableW / Math.max(1, perRow)) + (perRow === 1 ? (usableW - sz.w) / 2 : 0);
-          const y = topPad + (r * rowStep) % Math.max(18, availH - sz.h + 1);
-          const pos = clampBlock(t, x, y, false, useFilter ? rowIdx : null);
-          b.x = pos.x; b.y = pos.y;
-        });
-      } else if (t === "flat") {
-        const perRow = Math.max(1, Math.floor((usableW + 6) / (sz.w + 6)));
-        list.forEach((b, i) => {
-          b.horiz = false;
-          const r = Math.floor(i / perRow);
-          const c = i % perRow;
-          const rowStep = Math.round((list.length > perRow * 2 ? 18 : 28) * sc);
-          const x = xStart + c * (usableW / Math.max(1, perRow)) + (perRow === 1 ? (usableW - sz.w) / 2 : 0);
-          const y = topPad + (r * rowStep) % Math.max(18, availH - sz.h + 1);
-          const pos = clampBlock(t, x, y, false, useFilter ? rowIdx : null);
-          b.x = pos.x; b.y = pos.y;
-        });
-      } else if (t === "rod") {
-        const stepX = Math.round(28 * sc);
-        const perRow = Math.max(1, Math.min(useFilter ? 9 : 5, Math.floor(usableW / stepX)));
-        const rowW = Math.min(list.length, perRow) * stepX - 4;
-        const xOff = xStart + Math.max(0, (usableW - rowW) / 2);
-        list.forEach((b, i) => {
-          b.horiz = false;
-          const r = Math.floor(i / perRow);
-          const c = i % perRow;
-          const rowStep = useFilter ? Math.min(sz.h + 6, Math.max(24, Math.floor(availH / Math.max(1, Math.ceil(list.length / perRow))))) : Math.round(126 * sc);
-          const pos = clampBlock(t, xOff + c * stepX, topPad + r * rowStep, false, useFilter ? rowIdx : null);
-          b.x = pos.x; b.y = pos.y;
-        });
-      } else {
-        const step = Math.round(30 * sc);
-        const perRow = Math.max(2, Math.min(5, Math.floor(usableW / step)));
-        const rowW = Math.min(list.length, perRow) * step - 4;
-        const xOff = xStart + Math.max(0, (usableW - rowW) / 2);
-        list.forEach((b, i) => {
-          b.horiz = false;
-          const r = Math.floor(i / perRow);
-          const c = i % perRow;
-          const extraGap = Math.floor(r / 2) * (useFilter ? 6 : 12);
-          const pos = clampBlock(t, xOff + c * step, topPad + r * step + extraGap, false, useFilter ? rowIdx : null);
-          b.x = pos.x; b.y = pos.y;
-        });
-      }
+      list.forEach((b, i) => {
+        b.horiz = false;
+        const pos = slotCoords(t, i, rowIdx);
+        b.x = pos.x;
+        b.y = pos.y;
+      });
     }
   }
 
   function organizeBlocks(silent = false, recordUndo = true) {
     if (!blocks.length) return;
+    flushAnimations();
     if (recordUndo) pushUndo();
     if (matMode) {
+      matDividerY = Math.round(worldH / 2);
       organizeRowGroup(0, true);
+      ensureMatDividerSafe();
       organizeRowGroup(1, true);
     } else {
       organizeRowGroup(0, false);
     }
     if (!silent) {
       renderWorkspace();
+      fitViewToBlocks(true, 1, false);
       playTone("add");
-      toast("Bloklar basamaklarına göre düzenlendi.");
+      toast("Bloklar çakışmadan düzenli yerleştirildi.");
     }
   }
 
@@ -3122,6 +3858,7 @@
     pushDigitsAsBlocks(totalUnits, 0, popIds);
     organizeBlocks(true, false);
     renderWorkspace(popIds);
+    fitViewToBlocks(true, 1, false);
     playTone("combine");
     return { ok: true, formatted: formatUnitsValue(totalUnits, m.decimals) };
   }
@@ -3144,6 +3881,7 @@
     pushDigitsAsBlocks(pB.totalUnits, 1, popIds);
     organizeBlocks(true, false);
     renderWorkspace(popIds);
+    fitViewToBlocks(true, 1, false);
     playTone("combine");
     return {
       ok: true,
@@ -3189,6 +3927,7 @@
         el,
         startX: e.clientX,
         startY: e.clientY,
+        startZoom: cam.zoom,
         startMap,
         moved: false,
         snapshot: cloneState(),
@@ -3198,10 +3937,12 @@
 
     el.addEventListener("pointermove", (e) => {
       if (!dragState || dragState.mode !== "move" || dragState.pointerId !== e.pointerId) return;
-      const dx = e.clientX - dragState.startX;
-      const dy = e.clientY - dragState.startY;
-      if (!dragState.moved && Math.hypot(dx, dy) > 4) dragState.moved = true;
+      const rawDx = e.clientX - dragState.startX;
+      const rawDy = e.clientY - dragState.startY;
+      if (!dragState.moved && Math.hypot(rawDx, rawDy) > 4) dragState.moved = true;
       if (!dragState.moved) return;
+      const dx = rawDx / dragState.startZoom;
+      const dy = rawDy / dragState.startZoom;
 
       for (const [mid, st] of dragState.startMap) {
         const b = blocks.find((x) => x.id === mid);
@@ -3212,7 +3953,7 @@
         if (matMode) {
           b.row = blockRowFromY(b.type, b.y, b.horiz);
         }
-        const node = $("workspace").querySelector(`.block-item[data-id="${mid}"]`);
+        const node = $("world").querySelector(`.block-item[data-id="${mid}"]`);
         if (node) node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
       }
       if (matMode) updateCountersAndValue();
@@ -3248,10 +3989,25 @@
     });
   }
 
-  // Boş alanda kement (marquee) seçimi
+  // Space+Sürükle veya Orta Tuş ile Tuval Kaydırma (Pan) + Boş Alanda Kement (Marquee) Seçimi
   let marqueeState = null;
   $("workspace").addEventListener("pointerdown", (e) => {
-    if (drawMode || e.button !== 0 || e.target !== $("workspace")) return;
+    if (drawMode) return;
+    // Orta fare tuşu veya Space basılıyken sol tuş -> Kaydır (Pan)
+    if (e.button === 1 || (e.button === 0 && spaceDown)) {
+      e.preventDefault();
+      $("workspace").setPointerCapture(e.pointerId);
+      $("stageWrap").classList.add("panning");
+      panState = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        camX: cam.x,
+        camY: cam.y,
+      };
+      return;
+    }
+    if (e.button !== 0 || (e.target !== $("workspace") && e.target !== $("world"))) return;
     const wr = workspaceRect();
     if (!(e.shiftKey || e.metaKey || e.ctrlKey || multiMode)) {
       selected.clear();
@@ -3270,6 +4026,12 @@
   });
 
   $("workspace").addEventListener("pointermove", (e) => {
+    if (panState && panState.pointerId === e.pointerId) {
+      cam.x = panState.camX + (e.clientX - panState.startX);
+      cam.y = panState.camY + (e.clientY - panState.startY);
+      applyCamera(false);
+      return;
+    }
     if (!marqueeState || marqueeState.pointerId !== e.pointerId) return;
     const x1 = Math.max(0, Math.min(marqueeState.wr.width, e.clientX - marqueeState.wr.left));
     const y1 = Math.max(0, Math.min(marqueeState.wr.height, e.clientY - marqueeState.wr.top));
@@ -3283,19 +4045,30 @@
     mq.style.width = `${w}px`;
     mq.style.height = `${h}px`;
 
+    // Ekran kement dikdörtgenini dünya koordinatına çevir
+    const wLeft = (left - cam.x) / cam.zoom;
+    const wTop = (top - cam.y) / cam.zoom;
+    const wRight = (left + w - cam.x) / cam.zoom;
+    const wBottom = (top + h - cam.y) / cam.zoom;
+
     selected = new Set(marqueeState.baseSel);
     for (const b of blocks) {
       const sz = blockSize(b.type, b.horiz);
-      const hit = !(b.x + sz.w < left || b.x > left + w || b.y + sz.h < top || b.y > top + h);
+      const hit = !(b.x + sz.w < wLeft || b.x > wRight || b.y + sz.h < wTop || b.y > wBottom);
       if (hit) selected.add(b.id);
     }
-    $("workspace").querySelectorAll(".block-item").forEach((el) => {
+    $("world").querySelectorAll(".block-item").forEach((el) => {
       el.classList.toggle("selected", selected.has(Number(el.dataset.id)));
     });
     updateSelectionToolbar();
   });
 
   const endMarquee = (e) => {
+    if (panState && panState.pointerId === e.pointerId) {
+      panState = null;
+      $("stageWrap").classList.remove("panning");
+      return;
+    }
     if (!marqueeState || marqueeState.pointerId !== e.pointerId) return;
     $("marquee").style.display = "none";
     marqueeState = null;
@@ -3303,6 +4076,54 @@
   };
   $("workspace").addEventListener("pointerup", endMarquee);
   $("workspace").addEventListener("pointercancel", endMarquee);
+
+  // Fare tekerleği ile imleç merkezli yaklaştırma / uzaklaştırma
+  $("stageWrap").addEventListener("wheel", (e) => {
+    if (document.querySelector(".modal-backdrop.open")) return;
+    e.preventDefault();
+    const wr = workspaceRect();
+    const sx = e.clientX - wr.left;
+    const sy = e.clientY - wr.top;
+    const deltaPx = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 240 : e.deltaY;
+    const rawFactor = Math.exp(-deltaPx * (e.ctrlKey ? 0.008 : 0.0018));
+    const factor = Math.min(1.4, Math.max(0.7, rawFactor));
+    zoomAtScreenPoint(cam.zoom * factor, sx, sy, false);
+  }, { passive: false });
+
+  // İki parmakla dokunmatik yakınlaştırma (pinch-to-zoom)
+  let pinchState = null;
+  $("stageWrap").addEventListener("touchstart", (e) => {
+    if (drawMode || e.touches.length !== 2) return;
+    const wr = workspaceRect();
+    const [t0, t1] = e.touches;
+    pinchState = {
+      dist: Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY),
+      midX: (t0.clientX + t1.clientX) / 2 - wr.left,
+      midY: (t0.clientY + t1.clientY) / 2 - wr.top,
+      camX: cam.x,
+      camY: cam.y,
+      zoom: cam.zoom,
+    };
+  }, { passive: true });
+  $("stageWrap").addEventListener("touchmove", (e) => {
+    if (!pinchState || drawMode || e.touches.length !== 2) return;
+    e.preventDefault();
+    const wr = workspaceRect();
+    const [t0, t1] = e.touches;
+    const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    const midX = (t0.clientX + t1.clientX) / 2 - wr.left;
+    const midY = (t0.clientY + t1.clientY) / 2 - wr.top;
+    const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, pinchState.zoom * (dist / Math.max(10, pinchState.dist))));
+    const wx = (pinchState.midX - pinchState.camX) / pinchState.zoom;
+    const wy = (pinchState.midY - pinchState.camY) / pinchState.zoom;
+    cam.zoom = nextZoom;
+    cam.x = midX - wx * nextZoom;
+    cam.y = midY - wy * nextZoom;
+    applyCamera(false);
+  }, { passive: false });
+  $("stageWrap").addEventListener("touchend", (e) => {
+    if (e.touches.length < 2) pinchState = null;
+  });
 
   // Paletten sürükleyip bırakma veya tek tıkla ekleme
   document.querySelectorAll(".palette-item").forEach((item) => {
@@ -3321,7 +4142,7 @@
         pDrag.moved = true;
         const g = document.createElement("div");
         g.className = "drag-ghost";
-        g.innerHTML = createBlockSVG(pDrag.type, settings.colors[pDrag.type], false, getBlockScale());
+        g.innerHTML = createBlockSVG(pDrag.type, settings.colors[pDrag.type], false, Math.min(1.5, Math.max(0.35, cam.zoom)));
         document.body.appendChild(g);
         pDrag.ghost = g;
       }
@@ -3337,7 +4158,8 @@
       if (pDrag.moved) {
         const wr = workspaceRect();
         if (e.clientY >= wr.top && e.clientY <= wr.bottom && e.clientX >= wr.left && e.clientX <= wr.right) {
-          addBlock(pDrag.type, e.clientX - wr.left, e.clientY - wr.top, true);
+          const wp = screenToWorld(e.clientX, e.clientY);
+          addBlock(pDrag.type, wp.x, wp.y, true);
         }
       } else {
         addBlock(pDrag.type, null, null, true);
@@ -3426,9 +4248,11 @@
   $("clearBtn").addEventListener("click", () => {
     if (!blocks.length) return;
     pushUndo();
+    flushAnimations();
     blocks = [];
     selected.clear();
     renderWorkspace();
+    fitViewToBlocks(true, 1, false);
     playTone("del");
     toast("Tahta temizlendi (Geri ile döndürebilirsiniz).");
   });
@@ -3575,6 +4399,78 @@
     saveSettings();
   });
 
+  function hasAnyBlockOverlap() {
+    for (let i = 0; i < blocks.length; i++) {
+      const a = blocks[i];
+      const sa = blockSize(a.type, a.horiz);
+      for (let j = i + 1; j < blocks.length; j++) {
+        const b = blocks[j];
+        if (matMode && (a.row || 0) !== (b.row || 0)) continue;
+        const sb = blockSize(b.type, b.horiz);
+        if (rectsOverlap(a.x, a.y, sa.w, sa.h, b.x, b.y, sb.w, sb.h, 2)) return true;
+      }
+    }
+    return false;
+  }
+
+  function setViewMode(mode) {
+    if (mode !== "3d" && mode !== "2d") return;
+    if (settings.viewMode === mode) return;
+    flushAnimations();
+    settings.viewMode = mode;
+    saveSettings();
+    applyModeLabels();
+    if (blocks.length && hasAnyBlockOverlap()) {
+      organizeBlocks(true, false);
+    }
+    renderWorkspace();
+    fitViewToBlocks(true, 1, false);
+    toast(mode === "2d" ? "2 Boyutlu (eşit kareli) görünüm açık." : "3 Boyutlu (izometrik) görünüm açık.");
+  }
+
+  document.querySelectorAll("[data-view-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => setViewMode(btn.dataset.viewMode));
+  });
+  document.querySelectorAll("[data-view-opt]").forEach((btn) => {
+    btn.addEventListener("click", () => setViewMode(btn.dataset.viewOpt));
+  });
+
+  // Zoom HUD düğmeleri
+  $("zoomInBtn").addEventListener("click", () => {
+    const wr = workspaceRect();
+    zoomAtScreenPoint(cam.zoom * 1.2, wr.width / 2, wr.height / 2, true);
+  });
+  $("zoomOutBtn").addEventListener("click", () => {
+    const wr = workspaceRect();
+    zoomAtScreenPoint(cam.zoom / 1.2, wr.width / 2, wr.height / 2, true);
+  });
+  $("zoomResetBtn").addEventListener("click", () => {
+    cam = defaultCamera();
+    applyCamera(true);
+  });
+  $("zoomFitBtn").addEventListener("click", () => {
+    fitViewToBlocks(true, 1.2, false);
+  });
+
+  // Space tuşuyla tuval kaydırma (pan)
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && !e.target.closest("input, textarea, select") && !document.querySelector(".modal-backdrop.open")) {
+      spaceDown = true;
+      $("stageWrap").classList.add("pan-ready");
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    if (e.code === "Space") {
+      spaceDown = false;
+      $("stageWrap").classList.remove("pan-ready");
+    }
+  });
+  window.addEventListener("blur", () => {
+    spaceDown = false;
+    panState = null;
+    $("stageWrap").classList.remove("pan-ready", "panning");
+  });
+
   // Modal kapatma
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
@@ -3612,9 +4508,12 @@
 
   window.addEventListener("resize", () => {
     resizeDrawCanvas();
-    for (const b of blocks) {
-      const p = clampBlock(b.type, b.x, b.y, b.horiz, matMode ? (b.row || 0) : null);
-      b.x = p.x; b.y = p.y;
+    if (!blocks.length) {
+      syncWorldBaseSize();
+      cam = defaultCamera();
+      applyCamera(false);
+    } else {
+      fitViewToBlocks(false, 1, true);
     }
     renderWorkspace();
   });
@@ -3634,6 +4533,7 @@
       if (blocks.length) organizeBlocks(true, false);
     }
     renderWorkspace();
+    fitViewToBlocks(true, 1, false);
     if (!silent) {
       toast(matMode
         ? "İki satırlı Mat açıldı: 1. Sayı ve 2. Sayı alanlarını kullanabilirsiniz."
@@ -3686,12 +4586,12 @@
 
   // ==================== LİNKLE PAYLAŞIM (#bloklar=...) ====================
   function encodeBoardState(hideValueOverride = null) {
-    const wr = workspaceRect();
-    const w = Math.max(1, wr.width);
-    const h = Math.max(1, wr.height);
+    const w = Math.max(1, worldW);
+    const h = Math.max(1, worldH);
     const payload = {
       v: 1,
       w: settings.whole,
+      vm: settings.viewMode,
       m: matMode ? 1 : 0,
       o: matOp,
       g: settings.guides ? 1 : 0,
@@ -3734,6 +4634,7 @@
 
   function applySharedState(data) {
     settings.whole = data.w;
+    if (data.vm === "2d" || data.vm === "3d") settings.viewMode = data.vm;
     if (data.c && typeof data.c === "object") {
       for (const t of TYPES) {
         if (typeof data.c[t] === "string" && /^#[0-9a-fA-F]{6}$/.test(data.c[t])) {
@@ -3765,7 +4666,7 @@
       const row = matMode ? (item[4] === 1 ? 1 : 0) : 0;
       const rx = Math.max(0, Math.min(1000, Number(item[1]) || 0));
       const ry = Math.max(0, Math.min(1000, Number(item[2]) || 0));
-      const pos = clampBlock(type, (rx / 1000) * w, (ry / 1000) * h, horiz, matMode ? row : null);
+      const pos = clampBlock(type, (rx / 1000) * worldW, (ry / 1000) * worldH, horiz, matMode ? row : null);
       blocks.push({ id: nextId++, type, x: pos.x, y: pos.y, horiz, row });
     }
 
@@ -3773,6 +4674,7 @@
     redoStack = [];
     syncHistoryButtons();
     renderWorkspace();
+    fitViewToBlocks(false, 1, false);
     toast("Paylaşılan blok çalışması yüklendi!");
   }
 
@@ -3892,13 +4794,14 @@
 
   function renderWsBlockCols(counts, scale, inkSave) {
     const m = WHOLE_MODES[settings.whole];
+    // Yazdırmada da tüm bloklar tek ve tutarlı birim kare oranında çizilir
+    const uniformScale = Math.max(0.28, Math.min(0.55, scale));
     const items = [];
     for (const t of TYPES) {
       const n = counts[t];
-      const sc = t === "cube" ? scale * 0.76 : t === "flat" ? scale * 0.84 : t === "rod" ? scale * 0.82 : scale * 1.15;
       let svgs = "";
       for (let i = 0; i < n; i++) {
-        svgs += createPrintBlockSVG(t, settings.colors[t], sc, inkSave);
+        svgs += createPrintBlockSVG(t, settings.colors[t], uniformScale, inkSave);
       }
       items.push(`<div class="ws-col-box">
         <div class="ws-col-items">${svgs}</div>
@@ -4160,11 +5063,14 @@
   });
 
   // Başlangıç
+  syncWorldBaseSize();
+  cam = defaultCamera();
   applyModeLabels();
   resizeDrawCanvas();
   if (!checkShareHash()) {
     renderWorkspace();
   }
+  applyCamera(false);
   syncHistoryButtons();
 })();
 </script>
