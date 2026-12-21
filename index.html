@@ -3297,7 +3297,7 @@
     const canBreak = selBlocks.some((b) => SMALLER_TYPE[b.type] !== null);
     $("breakBtn").style.display = canBreak ? "inline-flex" : "none";
     $("breakBtn").textContent = selBlocks.length === 1
-      ? `Boz (1→10)`
+      ? `Boz`
       : `Boz (${selBlocks.filter((b) => SMALLER_TYPE[b.type]).length})`;
 
     // Aynı türden (ve Mat modunda aynı satırdan) >= 10 seçiliyse Birleştir göster
