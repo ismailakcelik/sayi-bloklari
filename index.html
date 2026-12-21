@@ -157,16 +157,17 @@
 
   .tbtn svg { width: 15px; height: 15px; flex-shrink: 0; }
 
-  /* ==================== BASAMAK SAYAÇ & GÖSTERİM ŞERİDİ ==================== */
+  /* ==================== BASAMAK SAYAÇ ŞERİDİ (4 SÜTUN) ==================== */
   .place-header {
     background: var(--white);
     border-bottom: 2px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(195px, 1.35fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: stretch;
     z-index: 30;
     flex-shrink: 0;
   }
+  .place-header .pv-col-head:last-child { border-right: none; }
 
   .pv-col-head {
     padding: 7px 10px;
@@ -237,83 +238,224 @@
     50% { transform: scale(1.05); }
   }
 
-  .value-panel {
-    padding: 7px 12px;
+  /* ==================== ORTADA YÜZEN SAYI KARTI ==================== */
+  .number-hud {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 33;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    pointer-events: none;
+    max-width: calc(100% - 20px);
+  }
+
+  .hud-side-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  .hud-icon-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    border: 1.5px solid #e1e6eb;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(16, 49, 66, 0.09);
+    transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    pointer-events: auto;
+    padding: 0;
+  }
+  .hud-icon-btn:hover {
+    border-color: var(--navy);
+    background: var(--white);
+    transform: translateY(-1px);
+  }
+  .hud-icon-btn:active { transform: translateY(0); }
+  .hud-icon-btn.is-hidden {
+    border-color: rgba(190, 23, 34, 0.45);
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  /* Okunuş & Çözümleme düğmeleri gözün solunda, kartı merkezden kaydırmadan simetrik durur */
+  .hud-sub-toggles {
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    pointer-events: auto;
+    min-width: 86px;
+  }
+
+  .hud-sub-pill {
+    height: 22px;
+    border: 1.5px solid #e1e6eb;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--navy);
+    border-radius: 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(16, 49, 66, 0.08);
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .hud-sub-pill:hover { border-color: var(--navy); background: var(--white); }
+  .hud-sub-pill.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+
+  .value-card {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1.5px solid #e1e6eb;
+    border-radius: 22px;
+    padding: 10px 26px 12px;
+    min-height: 74px;
+    min-width: 110px;
+    max-width: min(620px, 68vw);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    background: var(--navy-soft);
-    min-width: 0;
-  }
-
-  .value-top-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    justify-content: center;
+    box-shadow: 0 8px 24px rgba(16, 49, 66, 0.09);
+    pointer-events: auto;
   }
 
   .value-display {
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(10px, 1.8vw, 18px);
     font-family: var(--font-head);
-    font-size: clamp(22px, 3.1vw, 31px);
+    font-size: clamp(32px, 4.4vw, 48px);
     font-weight: 800;
     color: var(--navy);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
-    text-align: center;
+    white-space: nowrap;
   }
 
   .value-display.masked {
     color: var(--red);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.14em;
+    font-size: clamp(28px, 3.8vw, 40px);
+    align-items: center;
+    padding: 2px 6px;
   }
 
-  .value-expanded {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
+  .value-display.compact {
+    font-size: clamp(20px, 2.8vw, 30px);
+    gap: clamp(5px, 1vw, 10px);
+  }
+
+  .digit-slot {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0.68em;
+  }
+
+  .digit-char {
+    display: block;
+    line-height: 1;
+  }
+
+  .digit-bar {
+    display: block;
+    width: 100%;
+    min-width: 24px;
+    height: 5.5px;
+    border-radius: 999px;
+    margin-top: 6px;
+  }
+  .value-display.compact .digit-bar {
+    min-width: 16px;
+    height: 4.5px;
+    margin-top: 5px;
+  }
+
+  .digit-comma {
+    display: inline-block;
+    font-size: 0.9em;
+    line-height: 0.85;
+    margin: 0 -4px 4px;
+    color: var(--navy);
+  }
+
+  .digit-op {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78em;
+    color: var(--red);
+    padding: 0 2px;
+    margin-bottom: 8px;
+  }
+
+  .value-warn-text {
+    font-size: clamp(14px, 1.9vw, 18px);
+    font-weight: 800;
+    color: var(--red);
+    white-space: nowrap;
+  }
+
+  .hud-meta {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid #e6ebf0;
     text-align: center;
-    line-height: 1.25;
+  }
+  .hud-meta.open {
+    display: flex;
+  }
+
+  .value-expanded,
+  .value-words {
+    display: none;
+    text-align: center;
+    line-height: 1.3;
     word-break: break-word;
     max-width: 100%;
   }
 
-  .value-words {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--navy);
-    opacity: 0.85;
-    text-align: center;
-    line-height: 1.2;
-  }
-
-  .value-toggles {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 2px;
-  }
-
-  .mini-pill {
-    border: 1px solid rgba(16, 49, 66, 0.2);
-    background: var(--white);
-    color: var(--navy);
-    border-radius: 999px;
-    font-size: 10px;
+  .value-expanded {
+    font-size: 12px;
     font-weight: 700;
-    padding: 2px 7px;
-    cursor: pointer;
-    transition: background 0.12s ease, color 0.12s ease;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
   }
-  .mini-pill:hover { border-color: var(--navy); }
-  .mini-pill.active {
-    background: var(--navy);
-    color: var(--white);
-    border-color: var(--navy);
+
+  .value-words {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
   }
 
   /* ==================== ANA ÇALIŞMA ALANI ==================== */
@@ -373,7 +515,7 @@
     align-items: center;
     justify-content: center;
     pointer-events: none;
-    padding: 20px;
+    padding: 112px 20px 20px;
     text-align: center;
     z-index: 2;
   }
@@ -954,18 +1096,21 @@
 
   /* Responsive */
   @media (max-width: 900px) {
-    .place-header {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .value-panel {
-      grid-column: 1 / -1;
-      border-top: 1px solid var(--border);
-      flex-direction: row;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      padding: 6px 12px;
-    }
     .dock-tip { display: none; }
+    .draw-bar {
+      top: auto;
+      bottom: 58px;
+      right: 12px;
+    }
+  }
+
+  @media (max-width: 680px) and (min-width: 561px) {
+    .hud-sub-toggles {
+      position: static;
+      transform: none;
+      margin-right: 6px;
+      min-width: 78px;
+    }
   }
 
   @media (max-width: 560px) {
@@ -977,6 +1122,22 @@
     .whole-grid, .color-grid { grid-template-columns: 1fr; }
     .dock { padding: 6px 8px 20px; gap: 6px; }
     .tbtn { padding: 5px 8px; font-size: 11.5px; }
+    .number-hud { top: 10px; gap: 6px; }
+    .hud-icon-btn { width: 38px; height: 38px; border-radius: 12px; }
+    .value-card { padding: 8px 14px 10px; min-height: 56px; border-radius: 18px; min-width: 84px; max-width: calc(100vw - 116px); }
+    .value-display { font-size: clamp(22px, 6.8vw, 32px); gap: 7px; }
+    .digit-bar { min-width: 16px; height: 4.5px; margin-top: 4px; }
+    .hud-sub-toggles {
+      position: static;
+      transform: none;
+      min-width: 64px;
+      gap: 3px;
+      margin-right: 4px;
+    }
+    .hud-sub-pill { height: 18px; font-size: 9px; padding: 0 6px; border-radius: 7px; }
+    .hud-meta { margin-top: 6px; padding-top: 5px; }
+    .value-expanded { font-size: 10.5px; }
+    .value-words { font-size: 10px; }
   }
 
   /* ==================== MAT MODU (KARŞILAŞTIRMA / TOPLAMA / ÇIKARMA) ==================== */
@@ -1760,7 +1921,7 @@
     <div class="top-tools">
       <button class="tbtn tbtn-accent" id="buildBtn" title="Yazdığınız sayıyı bloklarla oluşturun">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        Sayı Kur
+        Sayı Yaz
       </button>
       <button class="tbtn" id="matToggleBtn" title="İki sayıyı karşılaştırma / toplama / çıkarma matını aç veya kapat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
@@ -1830,18 +1991,7 @@
       <div class="pv-mat-split"><span class="pv-tag-a" id="cntUnitA">0</span><span class="pv-tag-b" id="cntUnitB">0</span></div>
       <div class="pv-label" id="lblUnit">Birlik</div>
     </div>
-    <div class="value-panel">
-      <div class="value-top-row">
-        <div class="value-display" id="valueDisplay">0</div>
-      </div>
-      <div class="value-expanded" id="valueExpanded"></div>
-      <div class="value-words" id="valueWords"></div>
-      <div class="value-toggles">
-        <button class="mini-pill active" id="toggleValueBtn" title="Sayıyı göster/gizle">Sayı</button>
-        <button class="mini-pill" id="toggleExpandedBtn" title="Çözümlemeyi göster/gizle">Çözümleme</button>
-        <button class="mini-pill" id="toggleWordsBtn" title="Okunuşunu göster/gizle">Okunuş</button>
-      </div>
-    </div>
+
   </section>
 
 
@@ -1874,6 +2024,39 @@
       <div class="column-guide" id="guideUnit" data-bg="Birlik"></div>
     </div>
 
+    <!-- ORTADA YÜZEN SAYI KARTI (Okunuş/Çözümleme · göz · sayı+detay kutusu · kalem/düzenle) -->
+    <div class="number-hud" id="numberHud">
+      <div class="hud-side-wrap">
+        <div class="hud-sub-toggles" id="hudSubToggles">
+          <button type="button" class="hud-sub-pill" id="toggleWordsBtn" title="Okunuşunu göster/gizle">Okunuş</button>
+          <button type="button" class="hud-sub-pill" id="toggleExpandedBtn" title="Çözümlemeyi göster/gizle">Çözümleme</button>
+        </div>
+        <button type="button" class="hud-icon-btn" id="toggleValueBtn" title="Sayıyı göster/gizle" aria-label="Sayıyı göster/gizle">
+          <svg id="eyeIconSvg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="value-card" id="valueCard">
+        <div class="value-display" id="valueDisplay"></div>
+        <div class="hud-meta" id="hudMeta">
+          <div class="value-expanded" id="valueExpanded"></div>
+          <div class="value-words" id="valueWords"></div>
+        </div>
+      </div>
+
+      <div class="hud-side-wrap">
+        <button type="button" class="hud-icon-btn" id="hudEditBtn" title="Sayıyı düzenle / Sayı Yaz" aria-label="Sayıyı düzenle">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z"/>
+            <path d="m15 5 4 4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
     <div class="empty-hint" id="emptyHint">
       <div class="empty-hint-card">
         <strong>Başlamak için aşağıdan blok ekleyin</strong>
@@ -1903,8 +2086,8 @@
     <!-- Seçim araç çubuğu -->
     <div class="sel-toolbar" id="selToolbar">
       <span class="sel-info" id="selInfo">1 blok seçili</span>
-      <button class="sel-btn primary" id="breakBtn" title="Seçili bloğu 10 küçük parçaya ayır">Boz</button>
-      <button class="sel-btn primary" id="combineBtn" title="10 bloğu 1 büyük bloğa birleştir">Birleştir</button>
+      <button class="sel-btn primary" id="breakBtn" title="Seçili bloğu 10 küçük parçaya ayır">Boz (1→10)</button>
+      <button class="sel-btn primary" id="combineBtn" title="10 bloğu 1 büyük bloğa birleştir">Birleştir (10→1)</button>
       <button class="sel-btn" id="rotateBtn" title="Onluk çubuğu dikey/yatay çevir">↻ Döndür</button>
       <button class="sel-btn" id="dupBtn" title="Seçili blokları çoğalt">⧉ Çoğalt</button>
       <button class="sel-btn" id="delBtn" title="Seçili blokları sil (Delete)">Sil</button>
@@ -2746,6 +2929,50 @@
     };
   }
 
+  function getHudClearance() {
+    const hud = $("numberHud");
+    if (!hud) return 102;
+    return Math.round(Math.max(100, (hud.offsetTop || 14) + hud.offsetHeight + 14));
+  }
+
+  function renderDigitsHTML(totalUnits, decimals, colors) {
+    const factor = Math.pow(10, decimals);
+    const intPart = Math.floor(totalUnits / factor);
+    const intStr = String(intPart);
+    const fracStr = decimals > 0 ? String(totalUnits % factor).padStart(decimals, "0") : "";
+    const parts = [];
+
+    for (let i = 0; i < intStr.length; i++) {
+      const ch = intStr[i];
+      const posFromRight = (intStr.length - 1 - i) + decimals;
+      const t = TYPES[Math.max(0, 3 - posFromRight)];
+      parts.push(`<span class="digit-slot"><span class="digit-char">${ch}</span><span class="digit-bar" style="background:${colors[t]}"></span></span>`);
+    }
+
+    if (decimals > 0) {
+      parts.push(`<span class="digit-comma">,</span>`);
+      for (let i = 0; i < fracStr.length; i++) {
+        const ch = fracStr[i];
+        const posFromRight = fracStr.length - 1 - i;
+        const t = TYPES[Math.max(0, 3 - posFromRight)];
+        parts.push(`<span class="digit-slot"><span class="digit-char">${ch}</span><span class="digit-bar" style="background:${colors[t]}"></span></span>`);
+      }
+    }
+    return parts.join("");
+  }
+
+  function setEyeIcon(visible) {
+    const svg = $("eyeIconSvg");
+    const btn = $("toggleValueBtn");
+    if (!svg || !btn) return;
+    btn.classList.toggle("is-hidden", !visible);
+    if (visible) {
+      svg.innerHTML = `<path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/>`;
+    } else {
+      svg.innerHTML = `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10.5 7 10.5 7a17.6 17.6 0 0 1-2.16 3.19"/><path d="M6.61 6.61A17.7 17.7 0 0 0 1.5 12s4 7 10.5 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>`;
+    }
+  }
+
   function applyCamera(animate = false) {
     const world = $("world");
     const anim = $("animLayer");
@@ -2784,13 +3011,14 @@
       g.style.width = `${(colW * cam.zoom).toFixed(1)}px`;
     });
 
-    // Mat ayırıcı çizgisi ve etiketleri kamera ile hizala
+    // Mat ayırıcı çizgisi ve etiketleri kamera + üst sayı kartı ile hizala
     if (matMode) {
       const wr = workspaceRect();
+      const minDivY = Math.max(120, getHudClearance() + 34);
       const divScreenY = cam.y + matDividerY * cam.zoom;
-      const clampedDivY = Math.max(44, Math.min(wr.height - 46, divScreenY));
+      const clampedDivY = Math.max(minDivY, Math.min(wr.height - 46, divScreenY));
       $("matDivider").style.top = `${clampedDivY.toFixed(1)}px`;
-      $("matTagA").style.top = "8px";
+      $("matTagA").style.top = "10px";
       $("matTagB").style.top = `${(clampedDivY + 8).toFixed(1)}px`;
     }
 
@@ -2831,8 +3059,9 @@
     }
 
     const bb = computeBlocksBounds();
+    const hudClr = getHudClearance();
     const padX = 28;
-    const padTop = matMode ? 44 : 22;
+    const padTop = matMode ? hudClr + 20 : hudClr;
     const padBottom = selected.size ? 74 : 28;
 
     // Tüm bloklar varsayılan 1:1 görünüm çerçevesi içine sığıyorsa sabit ve ferah dur
@@ -2843,7 +3072,7 @@
     const fitsDefault =
       bb.minX >= defVisMinX + 8 &&
       bb.maxX <= defVisMaxX - 8 &&
-      bb.minY >= defVisMinY + 8 &&
+      bb.minY >= defVisMinY + (padTop - 8) / def.zoom &&
       bb.maxY <= defVisMaxY - padBottom / def.zoom;
 
     if (fitsDefault && !onlyZoomOut) {
@@ -2886,7 +3115,7 @@
         row0Bottom = Math.max(row0Bottom, b.y + sz.h);
       }
     }
-    const desired = Math.max(Math.round(worldH / 2), Math.round(row0Bottom + 24));
+    const desired = Math.max(Math.round(worldH / 2), getHudClearance() + 120, Math.round(row0Bottom + 24));
     if (desired > matDividerY) {
       const shift = desired - matDividerY;
       matDividerY = desired;
@@ -2901,10 +3130,11 @@
   }
 
   function rowBounds(row) {
-    if (!matMode) return { y0: 14, y1: Math.max(460, worldH - 14) };
+    const topClr = getHudClearance();
+    if (!matMode) return { y0: topClr, y1: Math.max(topClr + 320, worldH - 14) };
     return row === 1
       ? { y0: matDividerY + 38, y1: Math.max(matDividerY + 260, worldH) }
-      : { y0: 38, y1: Math.max(220, matDividerY - 12) };
+      : { y0: topClr + 8, y1: Math.max(topClr + 150, matDividerY - 12) };
   }
 
   function blockRowFromY(type, y, horiz = false) {
@@ -2916,8 +3146,9 @@
   function clampBlock(type, x, y, horiz = false, row = null) {
     // Sonsuz tuvalde blokları üstten ve sol/sağ sütunlardan güvenli şekilde tut; aşağı ve sağa büyümeye izin ver!
     const pad = 10;
+    const topClr = getHudClearance();
     let minY = pad;
-    if (matMode && row === 0) minY = 38;
+    if (matMode && row === 0) minY = topClr + 6;
     else if (matMode && row === 1) minY = matDividerY + 38;
     return {
       x: Math.round(Math.max(pad, x)),
@@ -2981,7 +3212,8 @@
     const c = slotIdx % gc.perRow;
     const totalRowW = (gc.perRow - 1) * gc.stepX + sz.w;
     const xStart = cb.x0 + Math.max(10, (cb.colW - totalRowW) / 2);
-    const yStart = !matMode ? 22 : (rowIdx === 1 ? matDividerY + 42 : 42);
+    const topClr = getHudClearance();
+    const yStart = !matMode ? topClr + 6 : (rowIdx === 1 ? matDividerY + 42 : topClr + 10);
     const extra = gc.groupEvery > 0 ? Math.floor(r / gc.groupEvery) * gc.groupGap : 0;
     return {
       x: Math.round(xStart + c * gc.stepX),
@@ -3135,10 +3367,12 @@
     const valEl = $("valueDisplay");
     const expEl = $("valueExpanded");
     const wEl = $("valueWords");
+    setEyeIcon(showValue);
 
     if (!matMode) {
+      valEl.classList.remove("compact");
       if (showValue) {
-        valEl.textContent = formatUnitsValue(totalAll, m.decimals);
+        valEl.innerHTML = renderDigitsHTML(totalAll, m.decimals, settings.colors);
         valEl.classList.remove("masked");
       } else {
         valEl.textContent = "???";
@@ -3162,7 +3396,7 @@
         wEl.style.display = "none";
       }
     } else {
-      // Mat modunda üst panelde kısa sonuç / eşitlik ve satır etiketleri
+      // Mat modunda ortadaki kartta karşılaştırma veya işlem sonucunun renkli alt çizgili rakamları
       const sA = formatUnitsValue(totalA, m.decimals);
       const sB = formatUnitsValue(totalB, m.decimals);
       $("matValA").textContent = showValue ? sA : "???";
@@ -3171,6 +3405,7 @@
       const eqEl = $("matEquation");
       eqEl.classList.remove("warn");
       if (!showValue) {
+        valEl.classList.remove("compact");
         valEl.textContent = "???";
         valEl.classList.add("masked");
         eqEl.textContent = matOp === "compare" ? "???  ?  ???" : matOp === "add" ? "??? + ??? = ???" : "??? − ??? = ???";
@@ -3181,7 +3416,8 @@
         if (matOp === "compare") {
           const sym = totalA > totalB ? ">" : totalA < totalB ? "<" : "=";
           const diff = Math.abs(totalA - totalB);
-          valEl.textContent = `${sA} ${sym} ${sB}`;
+          valEl.classList.add("compact");
+          valEl.innerHTML = `${renderDigitsHTML(totalA, m.decimals, settings.colors)}<span class="digit-op">${escapeHtml(sym)}</span>${renderDigitsHTML(totalB, m.decimals, settings.colors)}`;
           eqEl.textContent = `${sA} ${sym} ${sB}  ·  Fark: ${formatUnitsValue(diff, m.decimals)}`;
           expEl.textContent = showExpanded ? `Fark: ${formatUnitsValue(diff, m.decimals)}` : "";
           expEl.style.display = showExpanded ? "block" : "none";
@@ -3192,7 +3428,8 @@
         } else if (matOp === "add") {
           const sum = totalA + totalB;
           const sSum = formatUnitsValue(sum, m.decimals);
-          valEl.textContent = sSum;
+          valEl.classList.remove("compact");
+          valEl.innerHTML = renderDigitsHTML(sum, m.decimals, settings.colors);
           eqEl.textContent = `${sA} + ${sB} = ${sSum}`;
           expEl.textContent = showExpanded ? `${sA} + ${sB} = ${sSum}` : "";
           expEl.style.display = showExpanded ? "block" : "none";
@@ -3200,7 +3437,8 @@
           wEl.style.display = showWords ? "block" : "none";
         } else {
           if (totalA < totalB) {
-            valEl.textContent = `${sA} < ${sB}`;
+            valEl.classList.remove("compact");
+            valEl.innerHTML = `<span class="value-warn-text">${escapeHtml(sA)} &lt; ${escapeHtml(sB)}</span>`;
             eqEl.textContent = `1. Sayı küçük (${sA} < ${sB}) — Yer değiştirin`;
             eqEl.classList.add("warn");
             expEl.style.display = "none";
@@ -3208,7 +3446,8 @@
           } else {
             const diff = totalA - totalB;
             const sDiff = formatUnitsValue(diff, m.decimals);
-            valEl.textContent = sDiff;
+            valEl.classList.remove("compact");
+            valEl.innerHTML = renderDigitsHTML(diff, m.decimals, settings.colors);
             eqEl.textContent = `${sA} − ${sB} = ${sDiff}`;
             expEl.textContent = showExpanded ? `${sA} − ${sB} = ${sDiff}` : "";
             expEl.style.display = showExpanded ? "block" : "none";
@@ -3234,6 +3473,8 @@
       btn.classList.toggle("active-row-b", r === 1 && activeMatRow === 1);
     });
 
+    const metaOpen = (expEl.style.display !== "none" && expEl.textContent !== "") || (wEl.style.display !== "none" && wEl.textContent !== "");
+    $("hudMeta").classList.toggle("open", metaOpen);
     $("toggleValueBtn").classList.toggle("active", showValue);
     $("toggleExpandedBtn").classList.toggle("active", showExpanded);
     $("toggleWordsBtn").classList.toggle("active", showWords);
@@ -3297,7 +3538,7 @@
     const canBreak = selBlocks.some((b) => SMALLER_TYPE[b.type] !== null);
     $("breakBtn").style.display = canBreak ? "inline-flex" : "none";
     $("breakBtn").textContent = selBlocks.length === 1
-      ? `Boz`
+      ? `Boz (1→10)`
       : `Boz (${selBlocks.filter((b) => SMALLER_TYPE[b.type]).length})`;
 
     // Aynı türden (ve Mat modunda aynı satırdan) >= 10 seçiliyse Birleştir göster
@@ -3353,7 +3594,8 @@
     const pSz = blockSize(parent.type, parent.horiz);
     const cSz = blockSize(childType, false);
     const pRow = matMode ? (parent.row || 0) : 0;
-    const minY = matMode ? (pRow === 1 ? matDividerY + 38 : 38) : 14;
+    const topClr = getHudClearance();
+    const minY = matMode ? (pRow === 1 ? matDividerY + 38 : topClr + 8) : topClr + 4;
 
     if (settings.viewMode === "3d") {
       if (childType === "flat") {
@@ -3460,7 +3702,8 @@
       return true;
     };
     if (tryPos(targetX, targetY)) return { x: targetX, y: targetY };
-    const minY = matMode ? (rowFilter === 1 ? matDividerY + 38 : 38) : 14;
+    const topClr = getHudClearance();
+    const minY = matMode ? (rowFilter === 1 ? matDividerY + 38 : topClr + 8) : topClr + 4;
     for (let ring = 1; ring <= 14; ring++) {
       const candidates = [
         [targetX, targetY + ring * stepY],
@@ -4271,9 +4514,14 @@
     toast(multiMode ? "Çoklu seçim açık: bloklara dokunarak ekleyin." : "Çoklu seçim kapatıldı.");
   });
 
-  $("toggleValueBtn").addEventListener("click", () => { showValue = !showValue; updateCountersAndValue(); });
-  $("toggleExpandedBtn").addEventListener("click", () => { showExpanded = !showExpanded; if (showExpanded) showValue = true; updateCountersAndValue(); });
-  $("toggleWordsBtn").addEventListener("click", () => { showWords = !showWords; if (showWords) showValue = true; updateCountersAndValue(); });
+  function syncAfterHudToggle() {
+    updateCountersAndValue();
+    if (matMode) applyCamera(false);
+    if (blocks.length) fitViewToBlocks(true, Math.min(1, cam.zoom), true);
+  }
+  $("toggleValueBtn").addEventListener("click", () => { showValue = !showValue; syncAfterHudToggle(); });
+  $("toggleExpandedBtn").addEventListener("click", () => { showExpanded = !showExpanded; if (showExpanded) showValue = true; syncAfterHudToggle(); });
+  $("toggleWordsBtn").addEventListener("click", () => { showWords = !showWords; if (showWords) showValue = true; syncAfterHudToggle(); });
 
   $("breakBtn").addEventListener("click", breakSelected);
   $("combineBtn").addEventListener("click", combineSelected);
@@ -4313,6 +4561,7 @@
   }
 
   $("buildBtn").addEventListener("click", openBuildModal);
+  $("hudEditBtn").addEventListener("click", openBuildModal);
 
   $("randomNumBtn").addEventListener("click", () => {
     const m = WHOLE_MODES[settings.whole];
