@@ -1984,8 +1984,8 @@
     <!-- Seçim araç çubuğu -->
     <div class="sel-toolbar" id="selToolbar">
       <span class="sel-info" id="selInfo">1 blok seçili</span>
-      <button class="sel-btn primary" id="breakBtn" title="Seçili bloğu 10 küçük parçaya ayır">Boz (1→10)</button>
-      <button class="sel-btn primary" id="combineBtn" title="10 bloğu 1 büyük bloğa birleştir">Birleştir (10→1)</button>
+      <button class="sel-btn primary" id="breakBtn" title="Seçili bloğu 10 küçük parçaya ayır">Boz</button>
+      <button class="sel-btn primary" id="combineBtn" title="10 bloğu 1 büyük bloğa birleştir">Birleştir</button>
       <button class="sel-btn" id="rotateBtn" title="Onluk çubuğu dikey/yatay çevir">↻ Döndür</button>
       <button class="sel-btn" id="dupBtn" title="Seçili blokları çoğalt">⧉ Çoğalt</button>
       <button class="sel-btn" id="delBtn" title="Seçili blokları sil (Delete)">Sil</button>
@@ -3401,7 +3401,7 @@
     const canBreak = selBlocks.some((b) => SMALLER_TYPE[b.type] !== null);
     $("breakBtn").style.display = canBreak ? "inline-flex" : "none";
     $("breakBtn").textContent = selBlocks.length === 1
-      ? `Boz (1→10)`
+      ? `Boz`
       : `Boz (${selBlocks.filter((b) => SMALLER_TYPE[b.type]).length})`;
 
     // Aynı türden (ve Mat modunda aynı satırdan) >= 10 seçiliyse Birleştir göster
