@@ -157,86 +157,7 @@
 
   .tbtn svg { width: 15px; height: 15px; flex-shrink: 0; }
 
-  /* ==================== BASAMAK SAYAÇ ŞERİDİ (4 SÜTUN) ==================== */
-  .place-header {
-    background: var(--white);
-    border-bottom: 2px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: stretch;
-    z-index: 30;
-    flex-shrink: 0;
-  }
-  .place-header .pv-col-head:last-child { border-right: none; }
 
-  .pv-col-head {
-    padding: 7px 10px;
-    border-right: 1px dashed var(--col-line);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 60px;
-    position: relative;
-    transition: background 0.15s ease;
-  }
-
-  .pv-col-head.can-regroup {
-    background: var(--red-soft);
-  }
-
-  .pv-count-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .pv-dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 3px;
-    flex-shrink: 0;
-    box-shadow: inset 0 0 0 1px rgba(16, 49, 66, 0.25);
-  }
-
-  .pv-num {
-    font-family: var(--font-head);
-    font-size: clamp(20px, 2.8vw, 27px);
-    font-weight: 800;
-    line-height: 1;
-    color: var(--navy);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .pv-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.15;
-  }
-
-  .pv-regroup-btn {
-    margin-top: 2px;
-    border: none;
-    background: var(--red);
-    color: var(--white);
-    font-size: 10.5px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-    cursor: pointer;
-    animation: gentlePulse 1.8s ease-in-out infinite;
-    white-space: nowrap;
-  }
-
-  .pv-regroup-btn:hover { background: var(--red-dark); }
-
-  @keyframes gentlePulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-  }
 
   /* ==================== ORTADA YÜZEN SAYI KARTI ==================== */
   .number-hud {
@@ -1921,7 +1842,7 @@
     <div class="top-tools">
       <button class="tbtn tbtn-accent" id="buildBtn" title="Yazdığınız sayıyı bloklarla oluşturun">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        Sayı Yaz
+        Sayı Kur
       </button>
       <button class="tbtn" id="matToggleBtn" title="İki sayıyı karşılaştırma / toplama / çıkarma matını aç veya kapat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
@@ -1969,30 +1890,7 @@
     </div>
   </header>
 
-  <!-- BASAMAK SAYAÇLARI VE DEĞER PANELİ -->
-  <section class="place-header" id="placeHeader">
-    <div class="pv-col-head" data-type="cube" id="headCube">
-      <div class="pv-count-row"><span class="pv-dot" id="dotCube"></span><span class="pv-num" id="cntCube">0</span></div>
-      <div class="pv-mat-split"><span class="pv-tag-a" id="cntCubeA">0</span><span class="pv-tag-b" id="cntCubeB">0</span></div>
-      <div class="pv-label" id="lblCube">Binlik</div>
-    </div>
-    <div class="pv-col-head" data-type="flat" id="headFlat">
-      <div class="pv-count-row"><span class="pv-dot" id="dotFlat"></span><span class="pv-num" id="cntFlat">0</span></div>
-      <div class="pv-mat-split"><span class="pv-tag-a" id="cntFlatA">0</span><span class="pv-tag-b" id="cntFlatB">0</span></div>
-      <div class="pv-label" id="lblFlat">Yüzlük</div>
-    </div>
-    <div class="pv-col-head" data-type="rod" id="headRod">
-      <div class="pv-count-row"><span class="pv-dot" id="dotRod"></span><span class="pv-num" id="cntRod">0</span></div>
-      <div class="pv-mat-split"><span class="pv-tag-a" id="cntRodA">0</span><span class="pv-tag-b" id="cntRodB">0</span></div>
-      <div class="pv-label" id="lblRod">Onluk</div>
-    </div>
-    <div class="pv-col-head" data-type="unit" id="headUnit">
-      <div class="pv-count-row"><span class="pv-dot" id="dotUnit"></span><span class="pv-num" id="cntUnit">0</span></div>
-      <div class="pv-mat-split"><span class="pv-tag-a" id="cntUnitA">0</span><span class="pv-tag-b" id="cntUnitB">0</span></div>
-      <div class="pv-label" id="lblUnit">Birlik</div>
-    </div>
 
-  </section>
 
 
   <!-- KARŞILAŞTIRMA / TOPLAMA-ÇIKARMA MAT ÇUBUĞU -->
@@ -2048,7 +1946,7 @@
       </div>
 
       <div class="hud-side-wrap">
-        <button type="button" class="hud-icon-btn" id="hudEditBtn" title="Sayıyı düzenle / Sayı Yaz" aria-label="Sayıyı düzenle">
+        <button type="button" class="hud-icon-btn" id="hudEditBtn" title="Sayıyı düzenle / Sayı Kur" aria-label="Sayıyı düzenle">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z"/>
             <path d="m15 5 4 4"/>
@@ -2249,6 +2147,10 @@
       <div class="toggle-row">
         <span>Basamak sütun çizgilerini göster</span>
         <label class="switch"><input type="checkbox" id="optGuides" checked><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>Noktalara hizala (snap to grid)</span>
+        <label class="switch"><input type="checkbox" id="optSnap" checked><span class="slider"></span></label>
       </div>
       <div class="toggle-row">
         <span>Sesi aç (tıklama / bozma / birleştirme)</span>
@@ -2456,6 +2358,7 @@
       viewMode: "3d",
       colors: { ...DEFAULT_COLORS },
       guides: true,
+      snap: true,
       sound: true,
     };
     try {
@@ -2472,6 +2375,7 @@
         }
       }
       if (typeof p.guides === "boolean") base.guides = p.guides;
+      if (typeof p.snap === "boolean") base.snap = p.snap;
       if (typeof p.sound === "boolean") base.sound = p.sound;
       return base;
     } catch {
@@ -3143,6 +3047,14 @@
     return (y + sz.h / 2) >= splitYCoord() ? 1 : 0;
   }
 
+  const GRID_STEP = 24;
+  function snapPoint(x, y, row = null) {
+    if (!settings.snap) return { x: Math.round(x), y: Math.round(y) };
+    const sx = Math.round(x / GRID_STEP) * GRID_STEP;
+    const sy = Math.round(y / GRID_STEP) * GRID_STEP;
+    return { x: sx, y: sy };
+  }
+
   function clampBlock(type, x, y, horiz = false, row = null) {
     // Sonsuz tuvalde blokları üstten ve sol/sağ sütunlardan güvenli şekilde tut; aşağı ve sağa büyümeye izin ver!
     const pad = 10;
@@ -3150,9 +3062,10 @@
     let minY = pad;
     if (matMode && row === 0) minY = topClr + 6;
     else if (matMode && row === 1) minY = matDividerY + 38;
+    const sn = snapPoint(Math.max(pad, x), Math.max(minY, y), row);
     return {
-      x: Math.round(Math.max(pad, x)),
-      y: Math.round(Math.max(minY, y)),
+      x: Math.round(Math.max(pad, sn.x)),
+      y: Math.round(Math.max(minY, sn.y)),
     };
   }
 
@@ -3268,12 +3181,10 @@
       ["unit", "Unit"],
     ];
     for (const [t, cap] of map) {
-      $("lbl" + cap).textContent = `${m.labels[t]} (${m.vals[t]})`;
       $("palLbl" + cap).textContent = m.labels[t];
       $("palVal" + cap).textContent = m.vals[t];
       $("colDesc" + cap).textContent = `${m.labels[t]} · ${m.vals[t]}`;
       $("guide" + cap).setAttribute("data-bg", m.labels[t]);
-      $("dot" + cap).style.background = settings.colors[t];
       const thScale = settings.viewMode === "2d"
         ? (t === "cube" ? 0.30 : t === "flat" ? 0.31 : t === "rod" ? 0.31 : 1.25)
         : (t === "cube" ? 0.27 : t === "flat" ? 0.28 : t === "rod" ? 0.56 : 1.15);
@@ -3284,6 +3195,7 @@
     $("stageWrap").classList.toggle("mode-3d", settings.viewMode === "3d");
     $("stageWrap").classList.toggle("mode-2d", settings.viewMode === "2d");
     $("optGuides").checked = settings.guides;
+    $("optSnap").checked = settings.snap;
     $("optSound").checked = settings.sound;
 
     document.querySelectorAll("[data-whole]").forEach((btn) => {
@@ -3313,56 +3225,7 @@
       ["unit", "Unit"],
     ];
 
-    for (const [t, cap] of pairs) {
-      $("cnt" + cap).textContent = String(cAll[t]);
-      $("cnt" + cap + "A").textContent = `1.S: ${cA[t]}`;
-      $("cnt" + cap + "B").textContent = `2.S: ${cB[t]}`;
-      const head = $("head" + cap);
-      head.classList.toggle("mat-on", matMode);
 
-      const oldStack = head.querySelector(".pv-regroup-stack");
-      if (oldStack) oldStack.remove();
-
-      const oldSingle = head.querySelector(".pv-regroup-btn");
-      if (oldSingle) oldSingle.remove();
-
-      let canRegroup = false;
-      if (t !== "cube") {
-        if (!matMode) {
-          if (cAll[t] >= 10) {
-            canRegroup = true;
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "pv-regroup-btn";
-            btn.textContent = "10 → 1 Birleştir";
-            btn.addEventListener("click", () => combineTenOfType(t, null));
-            head.appendChild(btn);
-          }
-        } else if (cA[t] >= 10 || cB[t] >= 10) {
-          canRegroup = true;
-          const stack = document.createElement("div");
-          stack.className = "pv-regroup-stack";
-          if (cA[t] >= 10) {
-            const bA = document.createElement("button");
-            bA.type = "button";
-            bA.className = "pv-regroup-btn";
-            bA.textContent = "1.S: 10→1";
-            bA.addEventListener("click", () => combineTenOfType(t, 0));
-            stack.appendChild(bA);
-          }
-          if (cB[t] >= 10) {
-            const bB = document.createElement("button");
-            bB.type = "button";
-            bB.className = "pv-regroup-btn row-b";
-            bB.textContent = "2.S: 10→1";
-            bB.addEventListener("click", () => combineTenOfType(t, 1));
-            stack.appendChild(bB);
-          }
-          head.appendChild(stack);
-        }
-      }
-      head.classList.toggle("can-regroup", canRegroup);
-    }
 
     const valEl = $("valueDisplay");
     const expEl = $("valueExpanded");
@@ -4206,6 +4069,16 @@
       if (!dragState || dragState.mode !== "move" || dragState.pointerId !== e.pointerId) return;
       dragState.el.classList.remove("dragging");
       if (dragState.moved) {
+        if (settings.snap) {
+          for (const [mid] of dragState.startMap) {
+            const b = blocks.find((x) => x.id === mid);
+            if (!b) continue;
+            const pos = clampBlock(b.type, b.x, b.y, b.horiz, matMode ? (b.row || 0) : null);
+            b.x = pos.x; b.y = pos.y;
+            if (matMode) b.row = blockRowFromY(b.type, b.y, b.horiz);
+          }
+          renderWorkspace();
+        }
         undoStack.push(dragState.snapshot);
         if (undoStack.length > 40) undoStack.shift();
         redoStack = [];
@@ -4641,6 +4514,20 @@
     settings.guides = e.target.checked;
     saveSettings();
     $("columnGuides").classList.toggle("hidden", !settings.guides);
+  });
+
+  $("optSnap").addEventListener("change", (e) => {
+    settings.snap = e.target.checked;
+    saveSettings();
+    if (settings.snap && blocks.length) {
+      pushUndo();
+      for (const b of blocks) {
+        const p = clampBlock(b.type, b.x, b.y, b.horiz, matMode ? (b.row || 0) : null);
+        b.x = p.x; b.y = p.y;
+      }
+      renderWorkspace();
+    }
+    toast(settings.snap ? "Noktalara hizalama (snap) açık." : "Noktalara hizalama kapatıldı.");
   });
 
   $("optSound").addEventListener("change", (e) => {
